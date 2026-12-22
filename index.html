@@ -72,6 +72,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <!-- LINE LIFF SDK（雙模運行：僅於 LINE 內開啟且有設定 LIFF_ID 時啟用，不強制登入） -->
     <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <!-- 入口網安全消毒、按讚/許願狀態機與訪客隱私核心模組 -->
+    <script src="./portal-core.js"></script>
     <style>
         :root {
             --pixel-border: #1e293b;
@@ -244,6 +246,13 @@
                     class="w-6 h-6 rounded-full border-2 border-slate-900 object-cover bg-amber-100">
                 <span id="liffUserName" class="text-xs font-black text-slate-900 max-w-[84px] truncate hidden md:inline">訪客</span>
                 <span id="liffFollowTag" class="text-[10px] font-black px-1.5 py-0.5 bg-emerald-200 border border-slate-900 text-slate-900">🎥 跟隨</span>
+            </button>
+            <!-- 線上訪客隱私開關（預設匿名逛校園，由使用者主動開啟公開名稱與頭像） -->
+            <button onclick="toggleVisitorPrivacyMode()" id="visitorPrivacyBtn"
+                class="pixel-btn bg-slate-200 hover:bg-slate-100 text-slate-900 px-2 py-1 hidden items-center gap-1 text-[11px] font-black cursor-pointer"
+                title="目前以匿名「校園夥伴」顯示，點擊可切換是否公開您的 LINE 名稱與頭像">
+                <span id="visitorPrivacyIcon">🕵️</span>
+                <span id="visitorPrivacyLabel" class="hidden sm:inline">匿名逛校園</span>
             </button>
             <button onclick="openWelcomeModal(true)" id="welcomeInfoBtn" title="查看華爸校長與校園導覽簡介"
                 class="pixel-btn bg-amber-200 hover:bg-amber-100 text-slate-900 w-8 h-8 flex items-center justify-center text-xs font-black">
@@ -2075,6 +2084,9 @@
         let likedProjectsMap = {};
         let isLiffActive = false;
         let liffProfile = null; // { userId, displayName, pictureUrl }
+        let liffAuth = { idToken: "", accessToken: "" };
+        let visitorPublicOptIn = PortalCore.getVisitorPublicOptIn(window.localStorage);
+        let pendingWishSubmit = null;
         let lastDrawnProject = null;
         let activeVisitorsList = [];
         let isFollowingSelfVisitor = false;
@@ -2082,6 +2094,27 @@
         let activeTourDrawer = null;
         let lastSyncedBellSeq = -1;
         let liveSyncStarted = false;
+
+        function getLineAuthPayload() {
+            return {
+                idToken: (liffAuth && liffAuth.idToken) || "",
+                accessToken: (liffAuth && liffAuth.accessToken) || "",
+                accountId: PortalCore.isRealLineUser(liffProfile, liffAuth) ? liffProfile.userId : ""
+            };
+        }
+
+        const likeController = PortalCore.createLikeController({
+            storage: window.localStorage,
+            fetchImpl: (url, opts) => fetch(url, opts),
+            getApiUrl: () => GAS_API_URL,
+            getAuth: getLineAuthPayload
+        });
+
+        const wishController = PortalCore.createWishController({
+            fetchImpl: (url, opts) => fetch(url, opts),
+            getApiUrl: () => GAS_API_URL,
+            getAuth: getLineAuthPayload
+        });
 
         const CAMPUS_TOUR_SPOTS = {
             christmas: { x: 0, z: 7, label: "🎄 聖誕廣場", hint: "🎄 已抵達雪夜聖誕廣場！點擊閃亮的 3D 聖誕樹即可開啟期間限定「專屬照片刮刮樂」喔！" },
@@ -2106,11 +2139,16 @@
                     if (liff.isLoggedIn()) {
                         try {
                             liffProfile = await liff.getProfile();
+                            liffAuth = {
+                                idToken: typeof liff.getIDToken === "function" ? (liff.getIDToken() || "") : "",
+                                accessToken: typeof liff.getAccessToken === "function" ? (liff.getAccessToken() || "") : ""
+                            };
                         } catch (profileErr) {
                             console.warn("讀取 LINE 頭像略過，使用訪客名稱:", profileErr);
                         }
                     }
                     if (!liffProfile || !liffProfile.userId) {
+                        liffAuth = { idToken: "", accessToken: "" };
                         let guestId = "";
                         try {
                             guestId = localStorage.getItem("hwaba_guest_uid") || "";
@@ -2124,16 +2162,60 @@
                         liffProfile = { userId: guestId, displayName: "校園夥伴", pictureUrl: "" };
                     }
                     isLiffActive = true;
+                    likedProjectsMap = likeController.loadForAccount(getLineAuthPayload().accountId);
                     updateLiffHudUI();
                     updateWishFormLiffUI();
                     sendVisitorHeartbeat();
                     setInterval(sendVisitorHeartbeat, 15000);
-                    showToast(`👋 歡迎 ${liffProfile.displayName}！點擊右上角頭像可讓鏡頭跟著自己逛校園`, "💚");
+                    showToast(`👋 歡迎 ${visitorPublicOptIn && PortalCore.isRealLineUser(liffProfile, liffAuth) ? liffProfile.displayName : "校園夥伴"}！目前預設匿名逛校園，點右上角可切換公開顯示`, "💚");
                 }
             } catch (err) {
                 console.warn("LIFF 初始化略過，維持一般訪客模式:", err);
             }
             updateWishFormLiffUI();
+        }
+
+        function updateVisitorPrivacyUI() {
+            const btn = document.getElementById("visitorPrivacyBtn");
+            const icon = document.getElementById("visitorPrivacyIcon");
+            const label = document.getElementById("visitorPrivacyLabel");
+            if (!btn) return;
+            if (!PortalCore.isRealLineUser(liffProfile, liffAuth)) {
+                btn.classList.add("hidden");
+                btn.classList.remove("flex");
+                return;
+            }
+            btn.classList.remove("hidden");
+            btn.classList.add("flex");
+            if (visitorPublicOptIn) {
+                btn.className = "pixel-btn bg-emerald-200 hover:bg-emerald-100 text-slate-900 px-2 py-1 flex items-center gap-1 text-[11px] font-black cursor-pointer";
+                btn.title = "目前公開您的 LINE 名稱與頭像，點擊可切換回匿名「校園夥伴」模式";
+                if (icon) icon.textContent = "👁️";
+                if (label) label.textContent = "公開名稱中";
+            } else {
+                btn.className = "pixel-btn bg-slate-200 hover:bg-slate-100 text-slate-900 px-2 py-1 flex items-center gap-1 text-[11px] font-black cursor-pointer";
+                btn.title = "目前以匿名「校園夥伴」顯示，點擊可切換是否公開您的 LINE 名稱與頭像";
+                if (icon) icon.textContent = "🕵️";
+                if (label) label.textContent = "匿名逛校園";
+            }
+        }
+
+        function toggleVisitorPrivacyMode() {
+            if (!PortalCore.isRealLineUser(liffProfile, liffAuth)) {
+                showToast("🕵️ 目前為匿名訪客模式，不會公開您的個人名稱或頭像", "🔒");
+                return;
+            }
+            visitorPublicOptIn = PortalCore.setVisitorPublicOptIn(window.localStorage, !visitorPublicOptIn);
+            updateVisitorPrivacyUI();
+            updateLiffHudUI();
+            sendVisitorHeartbeat();
+            renderRosterList();
+            showToast(
+                visitorPublicOptIn
+                    ? "👁️ 已切換為「公開名稱與頭像」逛校園（隨時可切回匿名）"
+                    : "🕵️ 已切換為「匿名逛校園」，其他夥伴只會看到「校園夥伴」",
+                visitorPublicOptIn ? "✨" : "🔒"
+            );
         }
 
         function updateLiffHudUI() {
@@ -2147,16 +2229,18 @@
                 // 在 LINE 內已經可從聊天室聯絡華爸，隱藏頂部純圖示的 LINE 連結避免誤觸跳回聊天視窗
                 lineContactBtn.classList.add("hidden");
             }
+            const safePic = PortalCore.sanitizeImageUrl(liffProfile.pictureUrl || "");
             if (avatar) {
-                if (liffProfile.pictureUrl) {
-                    avatar.src = liffProfile.pictureUrl;
+                if (safePic) {
+                    avatar.src = safePic;
                 } else {
                     avatar.src = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#10b981"/><text x="32" y="42" font-size="32" text-anchor="middle" fill="#fff">🧑‍🏫</text></svg>`);
                 }
             }
-            if (nameEl) nameEl.textContent = liffProfile.displayName || "LINE 訪客";
+            if (nameEl) nameEl.textContent = liffProfile.displayName || "校園夥伴";
             badge.classList.remove("hidden");
             badge.classList.add("flex");
+            updateVisitorPrivacyUI();
         }
 
         function updateWishFormLiffUI() {
@@ -2164,17 +2248,21 @@
             const webHint = document.getElementById("wishWebHint");
             const nickEl = document.getElementById("wishNickname");
             const formAvatar = document.getElementById("wishFormAvatar");
+            const isVerified = PortalCore.isRealLineUser(liffProfile, liffAuth);
 
-            if (isLiffActive && liffProfile) {
+            if (isVerified) {
                 if (notifyWrapper) {
                     notifyWrapper.classList.remove("hidden");
                     notifyWrapper.classList.add("inline-flex");
                 }
                 if (webHint) webHint.classList.add("hidden");
-                if (nickEl && !nickEl.value) nickEl.value = liffProfile.displayName || "";
-                if (formAvatar && liffProfile.pictureUrl) {
-                    formAvatar.src = liffProfile.pictureUrl;
+                if (nickEl && !nickEl.value && visitorPublicOptIn) nickEl.value = liffProfile.displayName || "";
+                const safePic = PortalCore.sanitizeImageUrl(liffProfile.pictureUrl || "");
+                if (formAvatar && safePic && visitorPublicOptIn) {
+                    formAvatar.src = safePic;
                     formAvatar.classList.remove("hidden");
+                } else if (formAvatar) {
+                    formAvatar.classList.add("hidden");
                 }
             } else {
                 if (notifyWrapper) {
@@ -2182,25 +2270,32 @@
                     notifyWrapper.classList.remove("inline-flex");
                 }
                 if (webHint) webHint.classList.remove("hidden");
+                if (formAvatar) formAvatar.classList.add("hidden");
             }
         }
 
         async function sendVisitorHeartbeat() {
-            if (!GAS_API_URL || !liffProfile || !liffProfile.userId) return;
+            if (!GAS_API_URL || !isLiffActive) return;
             const selfV = getSelfVisitorNpc();
+            const isVerified = PortalCore.isRealLineUser(liffProfile, liffAuth);
+            const auth = getLineAuthPayload();
+            const payload = PortalCore.buildVisitorPayload({
+                action: "heartbeat",
+                idToken: auth.idToken,
+                accessToken: auth.accessToken,
+                isVerifiedLine: isVerified,
+                publicProfile: visitorPublicOptIn,
+                displayName: liffProfile?.displayName || "校園夥伴",
+                avatarUrl: liffProfile?.pictureUrl || "",
+                x: selfV ? Math.round(selfV.targetX * 10) / 10 : 0,
+                z: selfV ? Math.round(selfV.targetZ * 10) / 10 : 18,
+                spot: currentTourSpot || "free"
+            });
             try {
                 await fetch(GAS_API_URL, {
                     method: "POST",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify({
-                        action: "heartbeat",
-                        userId: liffProfile.userId,
-                        displayName: liffProfile.displayName || "LINE 訪客",
-                        avatarUrl: liffProfile.pictureUrl || "",
-                        x: selfV ? Math.round(selfV.targetX * 10) / 10 : 0,
-                        z: selfV ? Math.round(selfV.targetZ * 10) / 10 : 18,
-                        spot: currentTourSpot || "free"
-                    })
+                    body: JSON.stringify(payload)
                 });
             } catch (e) { }
         }
@@ -2250,19 +2345,13 @@
             } catch (e) {
                 campusLikes = { ...DEFAULT_LIKES };
             }
-            try {
-                const rawLiked = localStorage.getItem("liked_projects");
-                likedProjectsMap = rawLiked ? JSON.parse(rawLiked) : {};
-            } catch (e) {
-                likedProjectsMap = {};
-            }
+            likedProjectsMap = likeController.loadForAccount(getLineAuthPayload().accountId);
         }
 
         function saveLocalCommunityCache() {
             try {
                 localStorage.setItem("hwaba_campus_wishes", JSON.stringify(campusWishes));
                 localStorage.setItem("hwaba_campus_likes", JSON.stringify(campusLikes));
-                localStorage.setItem("liked_projects", JSON.stringify(likedProjectsMap));
             } catch (e) { }
         }
 
@@ -2274,8 +2363,22 @@
 
             if (!GAS_API_URL) return;
             try {
-                const uidParam = liffProfile?.userId ? `&userId=${encodeURIComponent(liffProfile.userId)}` : "";
-                const res = await fetch(`${GAS_API_URL}?action=getAll${uidParam}`);
+                const auth = getLineAuthPayload();
+                let res;
+                if (auth.idToken || auth.accessToken) {
+                    res = await fetch(GAS_API_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({
+                            action: "getAll",
+                            idToken: auth.idToken,
+                            accessToken: auth.accessToken
+                        })
+                    });
+                } else {
+                    res = await fetch(`${GAS_API_URL}?action=getAll`);
+                }
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (data && data.status === "ok") {
                     if (Array.isArray(data.wishes) && data.wishes.length > 0) {
@@ -2284,8 +2387,8 @@
                     if (data.likes && typeof data.likes === "object") {
                         campusLikes = { ...campusLikes, ...data.likes };
                     }
-                    if (Array.isArray(data.userLikedIds)) {
-                        data.userLikedIds.forEach(pid => { likedProjectsMap[pid] = true; });
+                    if (auth.accountId && Array.isArray(data.userLikedIds)) {
+                        likedProjectsMap = likeController.syncFromServer(auth.accountId, data.userLikedIds);
                     }
                     if (Array.isArray(data.activeVisitors)) {
                         activeVisitorsList = data.activeVisitors;
@@ -2365,16 +2468,16 @@
                 }
             } catch (e) { }
 
-            // 登記至 LINE 後端試算表 (Visitors.seenWelcome = 'yes')，跨裝置不再重複顯示
-            if (uid && GAS_API_URL) {
+            // 登記至 LINE 後端試算表（僅對已驗證 LINE 憑證之用戶同步），跨裝置不再重複顯示
+            const auth = getLineAuthPayload();
+            if (auth.accountId && (auth.idToken || auth.accessToken) && GAS_API_URL) {
                 fetch(GAS_API_URL, {
                     method: "POST",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify({
                         action: "markVisited",
-                        userId: uid,
-                        displayName: liffProfile?.displayName || "校園夥伴",
-                        avatarUrl: liffProfile?.pictureUrl || ""
+                        idToken: auth.idToken,
+                        accessToken: auth.accessToken
                     })
                 }).catch(() => { });
             }
@@ -3539,21 +3642,27 @@
             toggleTourDrawer(null);
             showToast(`${emoji} 您送出了互動表情氣泡！（線上同逛夥伴也能看見）`, emoji);
 
-            if (GAS_API_URL && liffProfile && liffProfile.userId) {
+            if (GAS_API_URL && isLiffActive) {
+                const isVerified = PortalCore.isRealLineUser(liffProfile, liffAuth);
+                const auth = getLineAuthPayload();
+                const payload = PortalCore.buildVisitorPayload({
+                    action: "sendEmote",
+                    idToken: auth.idToken,
+                    accessToken: auth.accessToken,
+                    isVerifiedLine: isVerified,
+                    publicProfile: visitorPublicOptIn,
+                    displayName: liffProfile?.displayName || "校園夥伴",
+                    avatarUrl: liffProfile?.pictureUrl || "",
+                    emote: emoji,
+                    x: Math.round(selfV.x * 10) / 10,
+                    z: Math.round(selfV.z * 10) / 10,
+                    spot: currentTourSpot || "free"
+                });
                 try {
                     await fetch(GAS_API_URL, {
                         method: "POST",
                         headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify({
-                            action: "sendEmote",
-                            userId: liffProfile.userId,
-                            displayName: liffProfile.displayName || "校園夥伴",
-                            avatarUrl: liffProfile.pictureUrl || "",
-                            emote: emoji,
-                            x: Math.round(selfV.x * 10) / 10,
-                            z: Math.round(selfV.z * 10) / 10,
-                            spot: currentTourSpot || "free"
-                        })
+                        body: JSON.stringify(payload)
                     });
                 } catch (e) { }
             }
@@ -5073,19 +5182,26 @@
             const count = campusLikes[projectId] || 0;
             countEl.textContent = count;
 
-            if (likedProjectsMap[projectId]) {
+            if (likeController.isPending(projectId)) {
+                likeBtn.disabled = true;
+                likeBtn.className = "pixel-btn bg-amber-200 text-slate-900 px-3.5 py-2 text-xs md:text-sm font-black flex items-center gap-1.5 opacity-80 cursor-wait";
+            } else if (likeController.isLiked(projectId)) {
+                likeBtn.disabled = false;
                 likeBtn.className = "pixel-btn bg-rose-500 text-white px-3.5 py-2 text-xs md:text-sm font-black flex items-center gap-1.5";
             } else {
+                likeBtn.disabled = false;
                 likeBtn.className = "pixel-btn bg-rose-100 hover:bg-rose-200 text-rose-700 px-3.5 py-2 text-xs md:text-sm font-black flex items-center gap-1.5";
             }
         }
 
-        // 【功能 2-2】小人「❤️ 實用推推 / 送愛心」與 Top 3 金色皇冠
+        // 【功能 2-2】小人「❤️ 實用推推 / 送愛心」與 Top 3 金色皇冠（含帳號隔離、防連點、失敗回滾與重試）
         async function likeCurrentProject() {
             if (!selectedProject) return;
             const pid = selectedProject.id;
 
-            if (likedProjectsMap[pid]) {
+            if (likeController.isPending(pid)) return;
+
+            if (likeController.isLiked(pid)) {
                 SoundFX.playPop();
                 showToast(`❤️ 您已經為【${selectedProject.title}】推推打氣過囉！感謝支持！`, "💖");
                 const npc = npcs.find(n => n.project.id === pid);
@@ -5097,39 +5213,33 @@
             }
 
             SoundFX.playPop();
-            campusLikes[pid] = (campusLikes[pid] || 0) + 1;
-            likedProjectsMap[pid] = true;
+            const result = await likeController.submitLike(pid, campusLikes, () => {
+                likedProjectsMap = likeController.getLikedMap();
+                updateModalLikeUI(pid);
+                updateTop3Crowns();
+                renderRosterList();
+            });
+
+            likedProjectsMap = likeController.getLikedMap();
             saveLocalCommunityCache();
             updateModalLikeUI(pid);
             updateTop3Crowns();
             renderRosterList();
 
-            const npc = npcs.find(n => n.project.id === pid);
-            if (npc) {
-                npc.happyTimer = 90; // 原地開心轉圈跳躍 1.5 秒
-                spawn3DParticles(npc.x, 5.5, npc.z, "heart", 8);
-            }
-            showToast(`❤️ 感謝推推！【${selectedProject.title}】小人收到你的愛心正在開心跳舞！`, "🎉");
-
-            if (GAS_API_URL) {
-                try {
-                    const res = await fetch(GAS_API_URL, {
-                        method: "POST",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify({
-                            action: "addLike",
-                            projectId: pid,
-                            userId: liffProfile?.userId || ""
-                        })
-                    });
-                    const data = await res.json();
-                    if (data && data.status === "ok" && typeof data.count === "number") {
-                        campusLikes[pid] = data.count;
-                        saveLocalCommunityCache();
-                        updateModalLikeUI(pid);
-                        updateTop3Crowns();
-                    }
-                } catch (e) { }
+            if (result.ok) {
+                const npc = npcs.find(n => n.project.id === pid);
+                if (npc) {
+                    npc.happyTimer = 90; // 原地開心轉圈跳躍 1.5 秒
+                    spawn3DParticles(npc.x, 5.5, npc.z, "heart", 8);
+                }
+                showToast(
+                    result.alreadyLiked
+                        ? `❤️ 您先前已為【${selectedProject.title}】推推過囉！`
+                        : `❤️ 感謝推推！【${selectedProject.title}】小人收到你的愛心正在開心跳舞！`,
+                    "🎉"
+                );
+            } else if (result.retryable) {
+                showToast(`⚠️ 按讚同步失敗（${result.error || "網路異常"}），已還原狀態，請再試一次！`, "🔄");
             }
         }
 
@@ -5178,34 +5288,140 @@
                 admin: { label: "🗂️ 行政工具", bg: "bg-emerald-100", badge: "bg-emerald-300" }
             };
 
-            grid.innerHTML = campusWishes.map((w, idx) => {
+            const frag = document.createDocumentFragment();
+            campusWishes.forEach((w, idx) => {
                 const meta = catMeta[w.category] || catMeta.teacher;
                 const rotClass = idx % 2 === 0 ? "-rotate-1" : "rotate-1";
-                const avatarHtml = w.avatarUrl
-                    ? `<img src="${w.avatarUrl}" alt="${String(w.nickname || '訪客').replace(/"/g, '&quot;')} 的頭像" class="w-6 h-6 rounded-full border border-slate-900 object-cover shrink-0 bg-white">`
-                    : `<span class="w-6 h-6 rounded-full border border-slate-900 bg-white flex items-center justify-center text-[11px] shrink-0">🧑‍🏫</span>`;
-                const notifyTag = w.status === "done"
-                    ? `<span class="text-sky-700 font-black">✨ 已完工上架</span>`
-                    : (w.hasNotify ? `<span class="text-emerald-700">🔔 完工通知中</span>` : `<span class="text-emerald-700">✓ 已登錄許願池</span>`);
-                return `
-                    <div class="${meta.bg} border-2 border-slate-900 p-3.5 shadow-md flex flex-col justify-between gap-2 transition-transform hover:rotate-0 ${rotClass}">
-                        <div>
-                            <div class="flex items-center justify-between gap-1 mb-1.5">
-                                <span class="text-[11px] font-black px-2 py-0.5 border border-slate-900 ${meta.badge} text-slate-900">${meta.label}</span>
-                                <span class="text-[10px] font-mono text-slate-500">${w.date || "近期"}</span>
-                            </div>
-                            <p class="text-xs md:text-sm font-bold text-slate-900 leading-relaxed break-words">「${w.content}」</p>
-                        </div>
-                        <div class="pt-1.5 border-t border-slate-900/15 flex items-center justify-between gap-2 text-[11px] text-slate-700 font-bold">
-                            <span class="flex items-center gap-1.5 min-w-0 truncate">${avatarHtml}<span class="truncate">${w.nickname || "熱血老師 / 訪客"}</span></span>
-                            <span class="shrink-0">${notifyTag}</span>
-                        </div>
-                    </div>
-                `;
-            }).join("");
+
+                const card = document.createElement("div");
+                card.className = `${meta.bg} border-2 border-slate-900 p-3.5 shadow-md flex flex-col justify-between gap-2 transition-transform hover:rotate-0 ${rotClass}`;
+
+                const topWrap = document.createElement("div");
+                const headerRow = document.createElement("div");
+                headerRow.className = "flex items-center justify-between gap-1 mb-1.5";
+
+                const catBadge = document.createElement("span");
+                catBadge.className = `text-[11px] font-black px-2 py-0.5 border border-slate-900 ${meta.badge} text-slate-900`;
+                catBadge.textContent = meta.label;
+
+                const dateSpan = document.createElement("span");
+                dateSpan.className = "text-[10px] font-mono text-slate-500";
+                dateSpan.textContent = w.date || "近期";
+
+                headerRow.append(catBadge, dateSpan);
+
+                const contentP = document.createElement("p");
+                contentP.className = "text-xs md:text-sm font-bold text-slate-900 leading-relaxed break-words";
+                contentP.textContent = `「${w.content || ""}」`;
+
+                topWrap.append(headerRow, contentP);
+
+                const footerRow = document.createElement("div");
+                footerRow.className = "pt-1.5 border-t border-slate-900/15 flex items-center justify-between gap-2 text-[11px] text-slate-700 font-bold";
+
+                const authorWrap = document.createElement("span");
+                authorWrap.className = "flex items-center gap-1.5 min-w-0 truncate";
+
+                const safeAvatar = PortalCore.sanitizeImageUrl(w.avatarUrl || "");
+                if (safeAvatar) {
+                    const img = document.createElement("img");
+                    img.src = safeAvatar;
+                    img.alt = `${w.nickname || "訪客"} 的頭像`;
+                    img.className = "w-6 h-6 rounded-full border border-slate-900 object-cover shrink-0 bg-white";
+                    authorWrap.appendChild(img);
+                } else {
+                    const fallback = document.createElement("span");
+                    fallback.className = "w-6 h-6 rounded-full border border-slate-900 bg-white flex items-center justify-center text-[11px] shrink-0";
+                    fallback.textContent = "🧑‍🏫";
+                    authorWrap.appendChild(fallback);
+                }
+
+                const nickSpan = document.createElement("span");
+                nickSpan.className = "truncate";
+                nickSpan.textContent = w.nickname || "熱血老師 / 訪客";
+                authorWrap.appendChild(nickSpan);
+
+                const statusWrap = document.createElement("span");
+                statusWrap.className = "shrink-0 flex items-center gap-1";
+
+                if (w.syncState === "pending") {
+                    const pendingTag = document.createElement("span");
+                    pendingTag.className = "text-amber-700 font-black";
+                    pendingTag.textContent = "⏳ 送出中...";
+                    statusWrap.appendChild(pendingTag);
+                } else if (w.syncState === "failed") {
+                    const failTag = document.createElement("span");
+                    failTag.className = "text-rose-700 font-black";
+                    failTag.textContent = "⚠️ 同步失敗";
+                    const retryBtn = document.createElement("button");
+                    retryBtn.type = "button";
+                    retryBtn.className = "ml-1 px-1.5 py-0.5 bg-rose-600 hover:bg-rose-500 text-white border border-slate-900 text-[10px] font-black cursor-pointer";
+                    retryBtn.textContent = "重試";
+                    retryBtn.addEventListener("click", () => retryFailedWish(w.clientRequestId));
+                    statusWrap.append(failTag, retryBtn);
+                } else if (w.status === "done") {
+                    const doneTag = document.createElement("span");
+                    doneTag.className = "text-sky-700 font-black";
+                    doneTag.textContent = "✨ 已完工上架";
+                    statusWrap.appendChild(doneTag);
+                } else if (w.hasNotify) {
+                    const notifyTag = document.createElement("span");
+                    notifyTag.className = "text-emerald-700";
+                    notifyTag.textContent = "🔔 完工通知中";
+                    statusWrap.appendChild(notifyTag);
+                } else {
+                    const okTag = document.createElement("span");
+                    okTag.className = "text-emerald-700";
+                    okTag.textContent = "✓ 已登錄許願池";
+                    statusWrap.appendChild(okTag);
+                }
+
+                footerRow.append(authorWrap, statusWrap);
+                card.append(topWrap, footerRow);
+                frag.appendChild(card);
+            });
+
+            grid.replaceChildren(frag);
+        }
+
+        async function retryFailedWish(clientRequestId) {
+            if (!clientRequestId || wishController.isSubmitting()) return;
+            const targetIdx = campusWishes.findIndex(w => w.clientRequestId === clientRequestId && w.syncState === "failed");
+            if (targetIdx === -1) return;
+
+            const item = campusWishes[targetIdx];
+            item.syncState = "pending";
+            renderWishWall();
+
+            const submitBtn = document.getElementById("wishSubmitBtn");
+            if (submitBtn) submitBtn.disabled = true;
+
+            const res = await wishController.submitWish({
+                nickname: item.nickname,
+                category: item.category,
+                content: item.content,
+                avatarUrl: item.avatarUrl,
+                wantNotify: Boolean(item.hasNotify),
+                clientRequestId: item.clientRequestId
+            });
+
+            if (submitBtn) submitBtn.disabled = false;
+
+            if (res.ok) {
+                campusWishes[targetIdx] = { ...res.wish, clientRequestId: res.clientRequestId, syncState: "synced" };
+                saveLocalCommunityCache();
+                renderWishWall();
+                SoundFX.playSparkle();
+                showToast("📢 重試成功！許願便利貼已同步送出！", "🎉");
+            } else {
+                campusWishes[targetIdx].syncState = "failed";
+                renderWishWall();
+                showToast(`⚠️ 重試失敗（${res.error || "網路異常"}），請稍後再試`, "🔄");
+            }
         }
 
         async function submitNewWish() {
+            if (wishController.isSubmitting()) return;
             const nickEl = document.getElementById("wishNickname");
             const catEl = document.getElementById("wishCategory");
             const contentEl = document.getElementById("wishContent");
@@ -5213,7 +5429,8 @@
             const submitBtn = document.getElementById("wishSubmitBtn");
             if (!contentEl) return;
 
-            const nickname = (nickEl?.value || "").trim() || liffProfile?.displayName || "熱血老師 / 訪客";
+            const isVerified = PortalCore.isRealLineUser(liffProfile, liffAuth);
+            const nickname = (nickEl?.value || "").trim() || (isVerified && visitorPublicOptIn ? liffProfile.displayName : "") || "熱血老師 / 訪客";
             const category = catEl?.value || "teacher";
             const content = contentEl.value.trim();
 
@@ -5223,54 +5440,77 @@
                 return;
             }
 
-            const wantNotify = Boolean(isLiffActive && liffProfile?.userId && notifyCheckEl?.checked);
-            const avatarUrl = liffProfile?.pictureUrl || "";
-            const lineUserId = wantNotify ? liffProfile.userId : "";
+            const wantNotify = Boolean(isVerified && notifyCheckEl?.checked);
+            const avatarUrl = isVerified && visitorPublicOptIn ? PortalCore.sanitizeImageUrl(liffProfile?.pictureUrl || "") : "";
+            const clientRequestId = (pendingWishSubmit && pendingWishSubmit.content === content && pendingWishSubmit.category === category)
+                ? pendingWishSubmit.clientRequestId
+                : PortalCore.createClientRequestId("wish");
 
             const todayStr = new Date().toISOString().slice(0, 10);
-            const newWish = {
+            const pendingItem = {
+                clientRequestId,
                 nickname,
                 category,
                 content,
                 avatarUrl,
                 hasNotify: wantNotify,
                 status: "open",
+                syncState: "pending",
                 date: todayStr
             };
 
-            campusWishes.unshift(newWish);
-            saveLocalCommunityCache();
+            const existingIdx = campusWishes.findIndex(w => w.clientRequestId === clientRequestId);
+            if (existingIdx >= 0) {
+                campusWishes[existingIdx] = pendingItem;
+            } else {
+                campusWishes.unshift(pendingItem);
+            }
             renderWishWall();
-            contentEl.value = "";
 
-            SoundFX.playSparkle();
-            spawn3DParticles(-14.5, 6.2, 35.5, "star", 16);
-            showToast(
-                wantNotify
-                    ? "📢 許願便利貼已送出，工具完工時將透過 LINE 通知您！"
-                    : "📢 許願便利貼已貼上佈告欄，並同步傳送至華爸 LINE Bot 表單！",
-                "🎉"
-            );
+            const originalBtnText = submitBtn ? submitBtn.textContent : "";
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "⏳ 送出中...";
+            }
 
-            if (GAS_API_URL) {
-                if (submitBtn) submitBtn.disabled = true;
-                try {
-                    await fetch(GAS_API_URL, {
-                        method: "POST",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify({
-                            action: "addWish",
-                            nickname,
-                            category,
-                            content,
-                            avatarUrl,
-                            lineUserId
-                        })
-                    });
-                } catch (e) {
-                } finally {
-                    if (submitBtn) submitBtn.disabled = false;
+            const res = await wishController.submitWish({
+                nickname,
+                category,
+                content,
+                avatarUrl,
+                wantNotify,
+                clientRequestId
+            });
+
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalBtnText || "📢 貼上許願佈告欄";
+            }
+
+            const curIdx = campusWishes.findIndex(w => w.clientRequestId === clientRequestId);
+            if (res.ok) {
+                pendingWishSubmit = null;
+                if (curIdx >= 0) {
+                    campusWishes[curIdx] = { ...res.wish, clientRequestId: res.clientRequestId, syncState: "synced" };
                 }
+                saveLocalCommunityCache();
+                renderWishWall();
+                contentEl.value = "";
+                SoundFX.playSparkle();
+                spawn3DParticles(-14.5, 6.2, 35.5, "star", 16);
+                showToast(
+                    wantNotify
+                        ? "📢 許願便利貼已送出，工具完工時將透過 LINE 通知您！"
+                        : "📢 許願便利貼已貼上佈告欄，並同步傳送至華爸 LINE Bot 表單！",
+                    "🎉"
+                );
+            } else {
+                pendingWishSubmit = { clientRequestId, content, category };
+                if (curIdx >= 0) {
+                    campusWishes[curIdx].syncState = "failed";
+                }
+                renderWishWall();
+                showToast(`⚠️ 許願同步失敗（${res.error || "網路異常"}），內容已保留，請點卡片「重試」或再次送出！`, "🔄");
             }
         }
 
@@ -5405,28 +5645,55 @@
                 }).join("");
             }
 
-            // 2. 渲染線上同逛師長夥伴
+            // 2. 渲染線上同逛師長夥伴（使用安全 DOM API 防 XSS，並尊重匿名逛校園設定）
             if (visitorsListEl) {
                 const displayVisitors = [];
                 if (isLiffActive && liffProfile) {
-                    displayVisitors.push({ displayName: `${liffProfile.displayName} (您)`, avatarUrl: liffProfile.pictureUrl || "", isSelf: true });
+                    const showPublicSelf = visitorPublicOptIn && PortalCore.isRealLineUser(liffProfile, liffAuth);
+                    displayVisitors.push({
+                        displayName: `${showPublicSelf ? (liffProfile.displayName || "校園夥伴") : "校園夥伴"} (您)`,
+                        avatarUrl: showPublicSelf ? PortalCore.sanitizeImageUrl(liffProfile.pictureUrl || "") : "",
+                        isSelf: true
+                    });
                 }
                 (activeVisitorsList || []).forEach(v => {
                     if (!v || !v.displayName) return;
-                    if (liffProfile && v.userId === liffProfile.userId) return;
-                    displayVisitors.push({ displayName: v.displayName, avatarUrl: v.avatarUrl || "", isSelf: false });
+                    if (liffProfile && v.userId && v.userId === liffProfile.userId) return;
+                    displayVisitors.push({
+                        displayName: v.displayName,
+                        avatarUrl: PortalCore.sanitizeImageUrl(v.avatarUrl || ""),
+                        isSelf: false
+                    });
                 });
 
+                const vFrag = document.createDocumentFragment();
                 if (displayVisitors.length > 0) {
-                    visitorsListEl.innerHTML = displayVisitors.slice(0, 8).map(v => `
-                        <span class="inline-flex items-center gap-1.5 bg-white border border-slate-900 px-2 py-0.5 text-xs font-bold">
-                            ${v.avatarUrl ? `<img src="${v.avatarUrl}" alt="${String(v.displayName || '線上訪客').replace(/"/g, '&quot;')} 的頭像" class="w-4 h-4 rounded-full object-cover border border-slate-900">` : `<span>🧑‍🏫</span>`}
-                            <span>${v.displayName}</span>
-                        </span>
-                    `).join("");
+                    displayVisitors.slice(0, 8).forEach(v => {
+                        const pill = document.createElement("span");
+                        pill.className = "inline-flex items-center gap-1.5 bg-white border border-slate-900 px-2 py-0.5 text-xs font-bold";
+                        if (v.avatarUrl) {
+                            const img = document.createElement("img");
+                            img.src = v.avatarUrl;
+                            img.alt = `${v.displayName || "線上訪客"} 的頭像`;
+                            img.className = "w-4 h-4 rounded-full object-cover border border-slate-900";
+                            pill.appendChild(img);
+                        } else {
+                            const iconSpan = document.createElement("span");
+                            iconSpan.textContent = "🧑‍🏫";
+                            pill.appendChild(iconSpan);
+                        }
+                        const nameSpan = document.createElement("span");
+                        nameSpan.textContent = v.displayName;
+                        pill.appendChild(nameSpan);
+                        vFrag.appendChild(pill);
+                    });
                 } else {
-                    visitorsListEl.innerHTML = `<span class="text-slate-600 font-bold">目前尚無其他 LINE 夥伴在線，歡迎從「華爸的數位魔法 (@386strll)」揪同事一起進來逛校園！</span>`;
+                    const emptySpan = document.createElement("span");
+                    emptySpan.className = "text-slate-600 font-bold";
+                    emptySpan.textContent = "目前尚無其他 LINE 夥伴在線，歡迎從「華爸的數位魔法 (@386strll)」揪同事一起進來逛校園！";
+                    vFrag.appendChild(emptySpan);
                 }
+                visitorsListEl.replaceChildren(vFrag);
             }
 
             // 3. 渲染最近更新時間軸（合併 CAMPUS_UPDATES 與 GitHub 即時推播時間）
@@ -5642,7 +5909,10 @@
             });
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full pixel-box bg-white p-4 text-center text-sm font-bold text-slate-600">找不到符合「${currentSearchQuery}」的工具，試試看「簽到」、「大屏」、「物理」或清除搜尋。</div>`;
+                const emptyBox = document.createElement("div");
+                emptyBox.className = "col-span-full pixel-box bg-white p-4 text-center text-sm font-bold text-slate-600";
+                emptyBox.textContent = `找不到符合「${currentSearchQuery}」的工具，試試看「簽到」、「大屏」、「物理」或清除搜尋。`;
+                grid.replaceChildren(emptyBox);
                 return;
             }
 

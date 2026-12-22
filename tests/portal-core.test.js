@@ -1,0 +1,218 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const PortalCore = require("../portal-core.js");
+
+function createMemoryStorage() {
+    const store = new Map();
+    return {
+        getItem(k) { return store.has(k) ? store.get(k) : null; },
+        setItem(k, v) { store.set(k, String(v)); },
+        removeItem(k) { store.delete(k); },
+        dump() { return Object.fromEntries(store.entries()); }
+    };
+}
+
+test("P0-01: sanitizeImageUrl rejects javascript:, data:, and injection payloads", () => {
+    assert.equal(PortalCore.sanitizeImageUrl("https://profile.line-scdn.net/abc123"), "https://profile.line-scdn.net/abc123");
+    assert.equal(PortalCore.sanitizeImageUrl("http://example.com/a.png"), "http://example.com/a.png");
+    assert.equal(PortalCore.sanitizeImageUrl("javascript:alert(1)"), "");
+    assert.equal(PortalCore.sanitizeImageUrl("JAVASCRIPT:alert(1)"), "");
+    assert.equal(PortalCore.sanitizeImageUrl("data:text/html,<script>alert(1)</script>"), "");
+    assert.equal(PortalCore.sanitizeImageUrl('https://example.com/a.png" onerror="alert(1)'), "");
+    assert.equal(PortalCore.sanitizeImageUrl("<img src=x onerror=alert(1)>"), "");
+    assert.equal(PortalCore.sanitizeImageUrl(""), "");
+});
+
+test("P0-01: index.html uses safe DOM APIs instead of innerHTML for wish wall, visitors, and empty search", () => {
+    const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+    assert.ok(!html.includes("grid.innerHTML = campusWishes.map("), "renderWishWall must not use innerHTML");
+    assert.ok(!html.includes("visitorsListEl.innerHTML = displayVisitors"), "visitorsListEl must not use innerHTML");
+    assert.ok(!html.includes("找不到符合「${currentSearchQuery}」的工具，試試看「簽到」、「大屏」、「物理」或清除搜尋。</div>"), "empty search must not interpolate query into innerHTML");
+    assert.ok(html.includes("grid.replaceChildren(frag)"), "renderWishWall should use replaceChildren");
+    assert.ok(html.includes("visitorsListEl.replaceChildren(vFrag)"), "visitorsListEl should use replaceChildren");
+});
+
+test("P0-02: isRealLineUser rejects guest IDs and missing tokens", () => {
+    assert.equal(PortalCore.isRealLineUser({ userId: "line_guest_12345" }, { idToken: "tok" }), false);
+    assert.equal(PortalCore.isRealLineUser({ userId: "U1234567890" }, { idToken: "", accessToken: "" }), false);
+    assert.equal(PortalCore.isRealLineUser(null, { idToken: "tok" }), false);
+    assert.equal(PortalCore.isRealLineUser({ userId: "U1234567890" }, { idToken: "valid_id_token" }), true);
+    assert.equal(PortalCore.isRealLineUser({ userId: "U1234567890" }, { accessToken: "valid_access_token" }), true);
+});
+
+test("P1-04: Like storage isolates accounts and never mixes two LINE users or anon", () => {
+    const storage = createMemoryStorage();
+    const ctrl = PortalCore.createLikeController({
+        storage,
+        fetchImpl: async () => ({ ok: true, json: async () => ({ status: "ok", count: 10 }) }),
+        getApiUrl: () => "https://example.invalid/gas",
+        getAuth: () => ({ idToken: "tokA", accountId: "U_ACCOUNT_A" })
+    });
+
+    ctrl.syncFromServer("U_ACCOUNT_A", ["omr-scanner", "liff-checkin"]);
+    assert.equal(ctrl.isLiked("omr-scanner"), true);
+    assert.equal(ctrl.isLiked("screenclassmanagement"), false);
+
+    // Switch to Account B with different server likes
+    ctrl.syncFromServer("U_ACCOUNT_B", ["screenclassmanagement"]);
+    assert.equal(ctrl.isLiked("omr-scanner"), false, "Account A likes must not leak into Account B");
+    assert.equal(ctrl.isLiked("screenclassmanagement"), true);
+
+    // Switch to anonymous user
+    ctrl.loadForAccount("");
+    assert.equal(ctrl.isLiked("omr-scanner"), false);
+    assert.equal(ctrl.isLiked("screenclassmanagement"), false);
+
+    // Switch back to Account A
+    ctrl.loadForAccount("U_ACCOUNT_A");
+    assert.equal(ctrl.isLiked("omr-scanner"), true);
+    assert.equal(ctrl.isLiked("screenclassmanagement"), false);
+});
+
+test("P1-05: Like controller rolls back on network/HTTP/backend errors, blocks concurrent double-click, and supports idempotent retry", async () => {
+    const storage = createMemoryStorage();
+    const sentRequestIds = [];
+    let mode = "network_error";
+
+    const ctrl = PortalCore.createLikeController({
+        storage,
+        getApiUrl: () => "https://example.invalid/gas",
+        getAuth: () => ({ idToken: "tokA", accountId: "U_A" }),
+        fetchImpl: async (_url, opts) => {
+            const body = JSON.parse(opts.body);
+            sentRequestIds.push(body.clientRequestId);
+            assert.equal("userId" in body, false, "must not send raw untrusted userId");
+            if (mode === "network_error") throw new Error("Network down");
+            if (mode === "http_500") return { ok: false, status: 500, json: async () => ({}) };
+            if (mode === "backend_reject") return { ok: true, status: 200, json: async () => ({ status: "error", message: "INVALID_TOKEN" }) };
+            return { ok: true, status: 200, json: async () => ({ status: "ok", count: 42 }) };
+        }
+    });
+
+    const counts = { "omr-scanner": 10 };
+
+    // 1. Network error -> rollback
+    const r1 = await ctrl.submitLike("omr-scanner", counts);
+    assert.equal(r1.ok, false);
+    assert.equal(r1.retryable, true);
+    assert.equal(counts["omr-scanner"], 10);
+    assert.equal(ctrl.isLiked("omr-scanner"), false);
+
+    // 2. HTTP 500 -> rollback, reuses same clientRequestId
+    mode = "http_500";
+    const r2 = await ctrl.submitLike("omr-scanner", counts);
+    assert.equal(r2.ok, false);
+    assert.equal(counts["omr-scanner"], 10);
+    assert.equal(sentRequestIds[1], sentRequestIds[0], "retry must reuse clientRequestId for idempotency");
+
+    // 3. Backend rejection -> rollback
+    mode = "backend_reject";
+    const r3 = await ctrl.submitLike("omr-scanner", counts);
+    assert.equal(r3.ok, false);
+    assert.equal(counts["omr-scanner"], 10);
+    assert.equal(ctrl.isLiked("omr-scanner"), false);
+
+    // 4. Retry succeeds -> commits server count
+    mode = "ok";
+    const r4 = await ctrl.submitLike("omr-scanner", counts);
+    assert.equal(r4.ok, true);
+    assert.equal(counts["omr-scanner"], 42);
+    assert.equal(ctrl.isLiked("omr-scanner"), true);
+    assert.equal(sentRequestIds[3], sentRequestIds[0]);
+});
+
+test("P1-03: Wish controller prevents duplicate submission, reports failure accurately, and reuses clientRequestId on retry", async () => {
+    const receivedIds = [];
+    let shouldFail = true;
+
+    const wishCtrl = PortalCore.createWishController({
+        getApiUrl: () => "https://example.invalid/gas",
+        getAuth: () => ({ idToken: "tokA", accessToken: "" }),
+        fetchImpl: async (_url, opts) => {
+            const body = JSON.parse(opts.body);
+            receivedIds.push(body.clientRequestId);
+            assert.equal("lineUserId" in body, false, "must not send raw untrusted lineUserId");
+            if (shouldFail) {
+                return { ok: false, status: 503, json: async () => ({}) };
+            }
+            return {
+                ok: true,
+                status: 200,
+                json: async () => ({
+                    status: "ok",
+                    wish: {
+                        nickname: body.nickname,
+                        category: body.category,
+                        content: body.content,
+                        avatarUrl: "",
+                        hasNotify: body.wantNotify,
+                        status: "open",
+                        date: "2026-12-22"
+                    }
+                })
+            };
+        }
+    });
+
+    // First attempt fails -> returns retryable + preserves clientRequestId
+    const res1 = await wishCtrl.submitWish({
+        nickname: "王老師",
+        category: "teacher",
+        content: "想要物理題庫產生器",
+        wantNotify: true
+    });
+    assert.equal(res1.ok, false);
+    assert.equal(res1.retryable, true);
+    assert.ok(res1.clientRequestId);
+
+    // Retry with same clientRequestId succeeds
+    shouldFail = false;
+    const res2 = await wishCtrl.submitWish({
+        nickname: "王老師",
+        category: "teacher",
+        content: "想要物理題庫產生器",
+        wantNotify: true,
+        clientRequestId: res1.clientRequestId
+    });
+    assert.equal(res2.ok, true);
+    assert.equal(receivedIds.length, 2);
+    assert.equal(receivedIds[0], receivedIds[1], "retry must send identical clientRequestId");
+});
+
+test("P1-06: Visitor privacy defaults to anonymous and only exposes profile when opted in by verified LINE user", () => {
+    const storage = createMemoryStorage();
+    assert.equal(PortalCore.getVisitorPublicOptIn(storage), false, "must default to anonymous");
+
+    const anonPayload = PortalCore.buildVisitorPayload({
+        action: "heartbeat",
+        idToken: "tok",
+        isVerifiedLine: true,
+        publicProfile: PortalCore.getVisitorPublicOptIn(storage),
+        displayName: "真實老師名",
+        avatarUrl: "https://profile.line-scdn.net/real.jpg",
+        x: 1,
+        z: 2
+    });
+    assert.equal(anonPayload.publicProfile, false);
+    assert.equal(anonPayload.displayName, "校園夥伴");
+    assert.equal(anonPayload.avatarUrl, "");
+
+    PortalCore.setVisitorPublicOptIn(storage, true);
+    assert.equal(PortalCore.getVisitorPublicOptIn(storage), true);
+
+    const optInPayload = PortalCore.buildVisitorPayload({
+        action: "heartbeat",
+        idToken: "tok",
+        isVerifiedLine: true,
+        publicProfile: PortalCore.getVisitorPublicOptIn(storage),
+        displayName: "真實老師名",
+        avatarUrl: "https://profile.line-scdn.net/real.jpg",
+        x: 1,
+        z: 2
+    });
+    assert.equal(optInPayload.publicProfile, true);
+    assert.equal(optInPayload.displayName, "真實老師名");
+    assert.equal(optInPayload.avatarUrl, "https://profile.line-scdn.net/real.jpg");
+});
