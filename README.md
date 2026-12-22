@@ -3,9 +3,9 @@
 由「華爸，一位物理老師」開發的免費教學、班務與校園行政數位工具入口網站，結合 Three.js 3D 像素校園互動探索、LINE LIFF 雙模同步與 Google Apps Script (GAS) 輕量後端。
 
 ## 線上網址
-- 正式入口網：https://huahua-tools-portal.vercel.app/
-- 網站地圖：https://huahua-tools-portal.vercel.app/sitemap.xml
-- 爬蟲設定：https://huahua-tools-portal.vercel.app/robots.txt
+- 正式入口網：https://huabamagic.com/
+- 網站地圖：https://huabamagic.com/sitemap.xml
+- 爬蟲設定：https://huabamagic.com/robots.txt
 
 ## 專案架構
 - `index.html`：主入口頁（Tailwind CDN + Three.js 3D 像素校園 + 快速入口、搜尋、點名簿、許願池與 LINE LIFF 整合）。
