@@ -10,6 +10,9 @@
     "use strict";
 
     const VISITOR_PRIVACY_STORAGE_KEY = "hwaba_visitor_public_optin";
+    const PINNED_TOOLS_STORAGE_KEY = "hwaba_pinned_tools";
+    const VIEW_MODE_STORAGE_KEY = "hwaba_view_mode";
+    const MAX_PINNED_TOOLS = 6;
 
     /**
      * 驗證圖片 URL 僅允許 http/https，防堵 javascript: / data: XSS 與非法屬性注入
@@ -376,8 +379,88 @@
         };
     }
 
+    function getPinnedTools(storage) {
+        try {
+            if (!storage) return [];
+            const raw = storage.getItem(PINNED_TOOLS_STORAGE_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(arr)) return [];
+            return arr.filter(id => typeof id === "string" && id.trim()).slice(0, MAX_PINNED_TOOLS);
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function togglePinnedTool(storage, projectId) {
+        const pid = sanitizeText(projectId, 80);
+        if (!pid) return { pinned: false, list: getPinnedTools(storage) };
+        const list = getPinnedTools(storage);
+        const idx = list.indexOf(pid);
+        let pinned = false;
+        if (idx >= 0) {
+            list.splice(idx, 1);
+            pinned = false;
+        } else {
+            if (list.length >= MAX_PINNED_TOOLS) list.pop();
+            list.unshift(pid);
+            pinned = true;
+        }
+        try {
+            if (storage) storage.setItem(PINNED_TOOLS_STORAGE_KEY, JSON.stringify(list));
+        } catch (e) { }
+        return { pinned, list };
+    }
+
+    function getSavedViewMode(storage) {
+        try {
+            if (!storage) return "campus";
+            return storage.getItem(VIEW_MODE_STORAGE_KEY) === "list" ? "list" : "campus";
+        } catch (e) {
+            return "campus";
+        }
+    }
+
+    function saveViewMode(storage, mode) {
+        const clean = mode === "list" ? "list" : "campus";
+        try {
+            if (storage) storage.setItem(VIEW_MODE_STORAGE_KEY, clean);
+        } catch (e) { }
+        return clean;
+    }
+
+    /**
+     * 非阻塞匿名工具點擊量測（不延遲開分頁、不傳個人個資）
+     */
+    function trackToolClick(apiUrl, projectId, sendBeaconFn, fetchFn) {
+        const url = sanitizeImageUrl(apiUrl || "");
+        const pid = sanitizeText(projectId, 80);
+        if (!url || !pid) return false;
+        const payload = JSON.stringify({ action: "trackAppEvent", app: "portal_click", event: pid });
+        try {
+            if (typeof sendBeaconFn === "function") {
+                const blob = typeof Blob !== "undefined" ? new Blob([payload], { type: "text/plain;charset=utf-8" }) : payload;
+                if (sendBeaconFn(url, blob)) return true;
+            }
+        } catch (e) { }
+        try {
+            if (typeof fetchFn === "function") {
+                fetchFn(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: payload,
+                    keepalive: true
+                }).catch(() => { });
+                return true;
+            }
+        } catch (e) { }
+        return false;
+    }
+
     return {
         VISITOR_PRIVACY_STORAGE_KEY,
+        PINNED_TOOLS_STORAGE_KEY,
+        VIEW_MODE_STORAGE_KEY,
+        MAX_PINNED_TOOLS,
         sanitizeImageUrl,
         sanitizeText,
         createClientRequestId,
@@ -387,6 +470,11 @@
         setVisitorPublicOptIn,
         buildVisitorPayload,
         createLikeController,
-        createWishController
+        createWishController,
+        getPinnedTools,
+        togglePinnedTool,
+        getSavedViewMode,
+        saveViewMode,
+        trackToolClick
     };
 });

@@ -1,0 +1,18 @@
+{
+  "name": "華爸的數位工具｜免費教學工具入口",
+  "short_name": "華爸工具網",
+  "description": "物理老師華爸開發的免費教學工具：OMR 答案卡手機讀卡、大屏班務系統、會議簽到、成績管理與物理模擬動畫，免安裝直接用。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "lang": "zh-TW",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

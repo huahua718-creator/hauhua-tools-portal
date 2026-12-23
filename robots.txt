@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://huahua-tools-portal.vercel.app/sitemap.xml
+Sitemap: https://huabamagic.com/sitemap.xml

@@ -216,3 +216,54 @@ test("P1-06: Visitor privacy defaults to anonymous and only exposes profile when
     assert.equal(optInPayload.displayName, "真實老師名");
     assert.equal(optInPayload.avatarUrl, "https://profile.line-scdn.net/real.jpg");
 });
+
+test("P0: All portal files are aligned to huabamagic.com with zero legacy vercel.app links", () => {
+    const root = path.join(__dirname, "..");
+    for (const rel of ["index.html", "projects-data.js", "robots.txt", "sitemap.xml"]) {
+        const content = fs.readFileSync(path.join(root, rel), "utf8");
+        assert.ok(!/vercel\.app/i.test(content), `${rel} must not contain legacy vercel.app URLs`);
+    }
+    const createData = require("../projects-data.js");
+    const { CUSTOM_PROJECTS, CAMPUS_UPDATES } = createData({});
+    assert.ok(Array.isArray(CUSTOM_PROJECTS) && CUSTOM_PROJECTS.length >= 14);
+    assert.ok(Array.isArray(CAMPUS_UPDATES) && CAMPUS_UPDATES.length >= 5);
+    const omr = CUSTOM_PROJECTS.find(p => p.id === "omr-scanner");
+    const physicsExp = CUSTOM_PROJECTS.find(p => p.id === "physics-tracker");
+    const lab = CUSTOM_PROJECTS.find(p => p.id === "physics-portal");
+    assert.equal(omr.demoUrl, "https://omr.huabamagic.com");
+    assert.equal(physicsExp.demoUrl, "https://physics.huabamagic.com");
+    assert.equal(lab.demoUrl, "https://lab.huabamagic.com");
+});
+
+test("P1/P2: View mode persistence, pinned tools (max 6), and anonymous click tracking work", () => {
+    const storage = createMemoryStorage();
+    assert.equal(PortalCore.getSavedViewMode(storage), "campus");
+    PortalCore.saveViewMode(storage, "list");
+    assert.equal(PortalCore.getSavedViewMode(storage), "list");
+
+    const r1 = PortalCore.togglePinnedTool(storage, "omr-scanner");
+    assert.equal(r1.pinned, true);
+    assert.deepEqual(PortalCore.getPinnedTools(storage), ["omr-scanner"]);
+    const r2 = PortalCore.togglePinnedTool(storage, "omr-scanner");
+    assert.equal(r2.pinned, false);
+    assert.deepEqual(PortalCore.getPinnedTools(storage), []);
+
+    for (let i = 1; i <= 8; i++) {
+        PortalCore.togglePinnedTool(storage, "tool-" + i);
+    }
+    assert.equal(PortalCore.getPinnedTools(storage).length, 6);
+
+    let beaconCalled = false;
+    const sent = PortalCore.trackToolClick(
+        "https://script.google.com/macros/s/test/exec",
+        "omr-scanner",
+        (url, body) => { beaconCalled = Boolean(url && body); return true; },
+        null
+    );
+    assert.equal(sent, true);
+    assert.equal(beaconCalled, true);
+
+    const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8"));
+    assert.equal(manifest.display, "standalone");
+    assert.ok(fs.existsSync(path.join(__dirname, "..", "favicon.svg")));
+});

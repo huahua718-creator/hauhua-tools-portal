@@ -3,14 +3,15 @@
 由「華爸，一位物理老師」開發的免費教學、班務與校園行政數位工具入口網站，結合 Three.js 3D 像素校園互動探索、LINE LIFF 雙模同步與 Google Apps Script (GAS) 輕量後端。
 
 ## 線上網址
-- 正式入口網：https://huahua-tools-portal.vercel.app/
-- 網站地圖：https://huahua-tools-portal.vercel.app/sitemap.xml
-- 爬蟲設定：https://huahua-tools-portal.vercel.app/robots.txt
+- 正式入口網：https://huabamagic.com/
+- 網站地圖：https://huabamagic.com/sitemap.xml
+- 爬蟲設定：https://huabamagic.com/robots.txt
 
 ## 專案架構
-- `index.html`：主入口頁（Tailwind CDN + Three.js 3D 像素校園 + 快速入口、搜尋、點名簿、許願池與 LINE LIFF 整合）。
-- `portal-core.js`：前端安全消毒（URL 驗證）、按讚帳號隔離與回滾狀態機、許願冪等提交狀態機、訪客隱私控制核心模組（瀏覽器與 Node 測試共用）。
-- `og-image.jpg` / `robots.txt` / `sitemap.xml`：SEO 與社群分享靜態資產。
+- `index.html`：主入口頁（Three.js 3D 像素校園＋視窗外省電暫停、快速入口、我的常用釘選、搜尋、點名簿、許願池與 LINE LIFF 整合）。
+- `projects-data.js`：獨立維護的工具清單（`CUSTOM_PROJECTS`）與最近更新日誌（`CAMPUS_UPDATES`），日後上架新工具只需編輯此檔。
+- `portal-core.js`：前端安全消毒、按讚／許願狀態機、常用釘選、記憶瀏覽模式、匿名點擊量測與訪客隱私核心模組。
+- `favicon.svg` / `manifest.json` / `og-image.jpg` / `robots.txt` / `sitemap.xml`：PWA、SEO 與社群分享靜態資產。
 - `tests/portal-core.test.js`：Node 內建測試套件（`npm test`），涵蓋 XSS、帳號隔離、失敗回滾、重試冪等與隱私預設驗收。
 - **GAS 後端**：部署於 `LineBot_華爸的數位魔法`（Apps Script ID：`1t1kgESC2Sz4h1-tbvjM9BgWhl68QJYlsreCkR-uB-_dG3PkgChPkr5lM`），提供許願池、按讚統計、鐘聲與在線訪客同步 API。
 
