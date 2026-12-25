@@ -341,7 +341,7 @@
             </div>
         </div>
 
-        <!-- 四分類按鈕列（保留四分類架構，手機單行橫向滑動） -->
+        <!-- 四分類 ＋ 教學情境快速篩選列（單行橫向滑動，不撐高首屏） -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
             <button onclick="filterZone('all')" id="zone-btn-all"
                 class="zone-btn pixel-btn shrink-0 whitespace-nowrap bg-amber-400 text-slate-900 px-2.5 py-1 text-[11px] md:text-xs font-bold">
@@ -362,6 +362,24 @@
             <button onclick="filterZone('admin')" id="zone-btn-admin"
                 class="zone-btn pixel-btn shrink-0 whitespace-nowrap bg-emerald-100 hover:bg-emerald-200 text-slate-900 px-2.5 py-1 text-[11px] md:text-xs font-bold">
                 🗂️ 行政工具 (<span id="count-admin">0</span>)
+            </button>
+            <span class="text-slate-500 font-black px-0.5 shrink-0 select-none">|</span>
+            <span class="shrink-0 text-[10px] font-black text-amber-200 whitespace-nowrap">情境：</span>
+            <button onclick="toggleScenarioFilter('exam')" id="scenario-btn-exam"
+                class="scenario-btn pixel-btn shrink-0 whitespace-nowrap bg-slate-800 hover:bg-slate-700 text-amber-100 px-2 py-1 text-[11px] font-bold">
+                📝 段考改卷
+            </button>
+            <button onclick="toggleScenarioFilter('class')" id="scenario-btn-class"
+                class="scenario-btn pixel-btn shrink-0 whitespace-nowrap bg-slate-800 hover:bg-slate-700 text-amber-100 px-2 py-1 text-[11px] font-bold">
+                🏫 每日班務
+            </button>
+            <button onclick="toggleScenarioFilter('physics')" id="scenario-btn-physics"
+                class="scenario-btn pixel-btn shrink-0 whitespace-nowrap bg-slate-800 hover:bg-slate-700 text-amber-100 px-2 py-1 text-[11px] font-bold">
+                ⚛️ 物理示範
+            </button>
+            <button onclick="toggleScenarioFilter('event')" id="scenario-btn-event"
+                class="scenario-btn pixel-btn shrink-0 whitespace-nowrap bg-slate-800 hover:bg-slate-700 text-amber-100 px-2 py-1 text-[11px] font-bold">
+                📋 會議／活動
             </button>
             <span id="quickResultCountHint" class="hidden shrink-0 whitespace-nowrap text-[11px] font-bold text-amber-200 ml-1"></span>
         </div>
@@ -591,6 +609,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                 <article class="bg-amber-50 border-2 border-slate-900 p-3 flex flex-col justify-between gap-2">
                     <div class="space-y-1">
+                        <span class="inline-block text-[10px] font-black px-1.5 py-0.5 bg-emerald-100 text-emerald-900 border border-emerald-700">✅ 免登入即用</span>
                         <h3 class="font-black text-sm text-slate-900 leading-snug">📷 OMR 答案卡讀卡系統｜手機掃描自動計分、試題分析</h3>
                         <p class="text-slate-700 leading-relaxed">免買昂貴讀卡機！用手機鏡頭掃描 OMR 答案卡即可自動計分、統計各題答對率與選項分布，並支援 PDF 試卷題目選項重排與匯出 Excel。</p>
                         <p class="text-[11px] font-bold text-amber-800">適合對象：國高中小各科任課教師、段考與平時小考批改</p>
@@ -600,6 +619,7 @@
                 </article>
                 <article class="bg-rose-50 border-2 border-slate-900 p-3 flex flex-col justify-between gap-2">
                     <div class="space-y-1">
+                        <span class="inline-block text-[10px] font-black px-1.5 py-0.5 bg-emerald-100 text-emerald-900 border border-emerald-700">✅ 免登入即用</span>
                         <h3 class="font-black text-sm text-slate-900 leading-snug">🖥️ 大屏班務系統｜座位表、聯絡簿、缺交管理一屏搞定</h3>
                         <p class="text-slate-700 leading-relaxed">專為教室大屏與導師設計的班級經營看板，整合座位表、每日聯絡簿、作業缺交登記、抽籤計時與 AI 語音／手寫辨識，大屏與手機即時同步。</p>
                         <p class="text-[11px] font-bold text-rose-800">適合對象：國高中小班級導師、配備觸控大屏或投影機的教室</p>
@@ -609,24 +629,27 @@
                 </article>
                 <article class="bg-emerald-50 border-2 border-slate-900 p-3 flex flex-col justify-between gap-2">
                     <div class="space-y-1">
+                        <span class="inline-block text-[10px] font-black px-1.5 py-0.5 bg-emerald-100 text-emerald-900 border border-emerald-700">✅ 免登入即用</span>
                         <h3 class="font-black text-sm text-slate-900 leading-snug">📡 會議簽到系統｜GPS＋QRcode 自動簽到，免傳紙本</h3>
                         <p class="text-slate-700 leading-relaxed">免傳紙本簽到單！與會教師掃描 QRcode 或輸入動態驗證碼，結合 GPS 定位秒速完成簽到，即時統計出席率、未簽到名單並匯出試算表報表。</p>
                         <p class="text-[11px] font-bold text-emerald-800">適合對象：教務處／學務處行政人員、校務會議與教師研習主辦人</p>
                     </div>
-                    <a href="https://huahua718-creator.github.io/liff-checkin/" target="_blank" rel="noopener noreferrer"
+                    <a href="https://huahua718-creator.github.io/liff-checkin/" target="_blank" rel="noopener noreferrer" onclick="trackPortalToolClick('liff-checkin')"
                         class="pixel-btn bg-emerald-300 hover:bg-emerald-200 text-slate-900 px-2.5 py-1 text-xs font-black text-center">立即開啟會議簽到 →</a>
                 </article>
                 <article class="bg-sky-50 border-2 border-slate-900 p-3 flex flex-col justify-between gap-2">
                     <div class="space-y-1">
+                        <span class="inline-block text-[10px] font-black px-1.5 py-0.5 bg-sky-100 text-sky-900 border border-sky-700">📊 Google 試算表範本</span>
                         <h3 class="font-black text-sm text-slate-900 leading-snug">📊 成績管理系統｜AI 拍照辨識成績單、自動分析</h3>
                         <p class="text-slate-700 leading-relaxed">Google 試算表免安裝模板！拍照即可用 AI 辨識手寫成績單自動登分，計算班級五標、個人雷達圖、歷史趨勢與退步預警，並提供家長安全查詢端。</p>
                         <p class="text-[11px] font-bold text-sky-800">適合對象：導師、科任教師、需要段考與平時成績分析的老師</p>
                     </div>
-                    <a href="https://docs.google.com/spreadsheets/d/16_KGgfodr-71fZh-7vTFMxSBjzzgZv7sn8-QJ2l1lwE/edit?usp=drivesdk" target="_blank" rel="noopener noreferrer"
+                    <a href="https://docs.google.com/spreadsheets/d/16_KGgfodr-71fZh-7vTFMxSBjzzgZv7sn8-QJ2l1lwE/edit?usp=drivesdk" target="_blank" rel="noopener noreferrer" onclick="trackPortalToolClick('Scoring-system')"
                         class="pixel-btn bg-sky-300 hover:bg-sky-200 text-slate-900 px-2.5 py-1 text-xs font-black text-center">開啟成績管理模板 →</a>
                 </article>
                 <article class="bg-indigo-50 border-2 border-slate-900 p-3 flex flex-col justify-between gap-2">
                     <div class="space-y-1">
+                        <span class="inline-block text-[10px] font-black px-1.5 py-0.5 bg-emerald-100 text-emerald-900 border border-emerald-700">✅ 免登入即用</span>
                         <h3 class="font-black text-sm text-slate-900 leading-snug">🔦 光學模擬動畫｜凸透鏡凹透鏡成像、折射反射互動實驗</h3>
                         <p class="text-slate-700 leading-relaxed">互動式幾何與波動光學模擬實驗，拖曳物距與焦距即可即時觀察凸透鏡、凹透鏡成像光路、折射反射定律與色散現象，免裝外掛直接大屏示範。</p>
                         <p class="text-[11px] font-bold text-indigo-800">適合對象：國中理化教師、高中物理教師與自主複習學生</p>
@@ -636,6 +659,7 @@
                 </article>
                 <article class="bg-cyan-50 border-2 border-slate-900 p-3 flex flex-col justify-between gap-2">
                     <div class="space-y-1">
+                        <span class="inline-block text-[10px] font-black px-1.5 py-0.5 bg-emerald-100 text-emerald-900 border border-emerald-700">✅ 免登入即用</span>
                         <h3 class="font-black text-sm text-slate-900 leading-snug">🌊 水波槽模擬動畫｜干涉、繞射、波動現象互動實驗</h3>
                         <p class="text-slate-700 leading-relaxed">即時模擬水波槽雙點波源干涉、單狹縫繞射、節線與腹線分布及波速頻率調整，讓抽象的波動現象在教室電子白板與平板上一目了然。</p>
                         <p class="text-[11px] font-bold text-cyan-800">適合對象：高中物理教師、國中自然科教師與探究實作課程</p>
@@ -645,12 +669,13 @@
                 </article>
                 <article class="bg-purple-50 border-2 border-slate-900 p-3 flex flex-col justify-between gap-2 md:col-span-2 lg:col-span-3">
                     <div class="space-y-1">
+                        <span class="inline-block text-[10px] font-black px-1.5 py-0.5 bg-sky-100 text-sky-900 border border-sky-700">📊 Google 試算表範本</span>
                         <h3 class="font-black text-sm text-slate-900 leading-snug">📝 校園快速報名表單｜AI 建表、分班統計、收據列印</h3>
                         <p class="text-slate-700 leading-relaxed">貼上活動公告即可由 AI 自動建立報名表單與計價公式，支援學號預帶班級座號、一鍵分班統計並同步通知導師，還能批次套用電子印章列印班級收費收據。</p>
                         <p class="text-[11px] font-bold text-purple-800">適合對象：學校行政承辦人、社團指導老師、活動與營隊主辦教師</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <a href="https://docs.google.com/spreadsheets/d/1vlzrULmbT8QX8wLcdEp2D6s8C3zoTdTqT4jir5-LVAo/copy" target="_blank" rel="noopener noreferrer"
+                        <a href="https://docs.google.com/spreadsheets/d/1vlzrULmbT8QX8wLcdEp2D6s8C3zoTdTqT4jir5-LVAo/copy" target="_blank" rel="noopener noreferrer" onclick="trackPortalToolClick('GAS_Quick_Form')"
                             class="pixel-btn bg-purple-300 hover:bg-purple-200 text-slate-900 px-3 py-1 text-xs font-black">建立快速報名表單副本 →</a>
                     </div>
                 </article>
@@ -5345,9 +5370,21 @@
             }
         }
 
-        // 首屏快速搜尋、列表模式切換、我的常用釘選與匿名點擊追蹤
+        // 首屏快速搜尋、列表模式切換、情境篩選、我的常用釘選與匿名點擊追蹤
         let currentSearchQuery = "";
+        let currentScenarioFilter = "";
         let currentViewMode = PortalCore.getSavedViewMode(window.localStorage);
+
+        function toggleScenarioFilter(scenarioKey) {
+            currentScenarioFilter = (currentScenarioFilter === scenarioKey) ? "" : scenarioKey;
+            document.querySelectorAll(".scenario-btn").forEach(btn => {
+                const isActive = currentScenarioFilter && btn.id === `scenario-btn-${currentScenarioFilter}`;
+                btn.className = isActive
+                    ? "scenario-btn pixel-btn shrink-0 whitespace-nowrap bg-amber-400 text-slate-900 px-2 py-1 text-[11px] font-black ring-2 ring-white"
+                    : "scenario-btn pixel-btn shrink-0 whitespace-nowrap bg-slate-800 hover:bg-slate-700 text-amber-100 px-2 py-1 text-[11px] font-bold";
+            });
+            renderQuickProjectList();
+        }
 
         function trackPortalToolClick(projectId) {
             PortalCore.trackToolClick(
@@ -5451,15 +5488,19 @@
             const grid = document.getElementById("quickProjectGrid");
             if (!section || !grid) return;
 
-            const shouldShow = currentViewMode === "list" || currentSearchQuery.length > 0;
+            const shouldShow = currentViewMode === "list" || currentSearchQuery.length > 0 || Boolean(currentScenarioFilter);
             if (!shouldShow) {
                 section.classList.add("hidden");
                 return;
             }
             section.classList.remove("hidden");
 
-            const filtered = allProjects.filter(p => {
-                if (activeZoneFilter !== "all" && p.category !== activeZoneFilter) return false;
+            const baseList = currentScenarioFilter
+                ? PortalCore.filterProjectsByScenario(allProjects, currentScenarioFilter)
+                : allProjects;
+
+            const filtered = baseList.filter(p => {
+                if (!currentScenarioFilter && activeZoneFilter !== "all" && p.category !== activeZoneFilter) return false;
                 if (!currentSearchQuery) return true;
                 const haystack = [
                     p.title || "",
@@ -5484,6 +5525,8 @@
                 const url = p.demoUrl || p.githubUrl || HWABA_LINE_BOT_URL;
                 const likeCount = campusLikes[p.id] || 0;
                 const likeHtml = !p.isPrincipal ? `<span class="text-[11px] font-bold text-rose-600">❤️ ${likeCount}</span>` : "";
+                const accessMeta = PortalCore.getAccessBadgeMeta(p.accessType);
+                const accessBadgeHtml = `<span class="text-[10px] font-black px-1.5 py-0.5 border ${accessMeta.badgeClass}">${accessMeta.label}</span>`;
                 const tagsHtml = (p.tags || []).slice(0, 3)
                     .map(t => `<span class="text-[10px] px-1.5 py-0.5 bg-amber-100 border border-slate-900 font-bold">#${t}</span>`)
                     .join("");
@@ -5493,8 +5536,11 @@
                 return `
                     <div class="pixel-box bg-white p-3 flex flex-col justify-between gap-2 hover:bg-amber-50 transition">
                         <div class="space-y-1.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] font-bold px-1.5 py-0.5 border border-slate-900 ${badgeClass}">${badgeLabel}</span>
+                            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                                <div class="flex items-center gap-1 flex-wrap">
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 border border-slate-900 ${badgeClass}">${badgeLabel}</span>
+                                    ${accessBadgeHtml}
+                                </div>
                                 ${likeHtml}
                             </div>
                             <h3 class="text-sm font-black text-slate-900 leading-snug">${p.title}</h3>

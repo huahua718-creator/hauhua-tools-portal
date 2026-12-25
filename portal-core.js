@@ -14,6 +14,30 @@
     const VIEW_MODE_STORAGE_KEY = "hwaba_view_mode";
     const MAX_PINNED_TOOLS = 6;
 
+    const ACCESS_BADGE_META = {
+        instant: { label: "✅ 免登入即用", badgeClass: "bg-emerald-100 text-emerald-900 border-emerald-700" },
+        sheet: { label: "📊 Google 試算表範本", badgeClass: "bg-sky-100 text-sky-900 border-sky-700" },
+        line: { label: "💚 LINE Bot 開箱即用", badgeClass: "bg-green-100 text-green-900 border-green-700" }
+    };
+
+    const TEACHING_SCENARIOS = [
+        { key: "exam", label: "📝 段考改卷" },
+        { key: "class", label: "🏫 每日班務" },
+        { key: "physics", label: "⚛️ 物理示範" },
+        { key: "event", label: "📋 會議／活動" }
+    ];
+
+    function getAccessBadgeMeta(accessType) {
+        return ACCESS_BADGE_META[accessType] || ACCESS_BADGE_META.instant;
+    }
+
+    function filterProjectsByScenario(projects, scenarioKey) {
+        if (!Array.isArray(projects)) return [];
+        const key = sanitizeText(scenarioKey, 32);
+        if (!key) return projects.slice();
+        return projects.filter(p => Array.isArray(p && p.scenarios) && p.scenarios.includes(key));
+    }
+
     /**
      * 驗證圖片 URL 僅允許 http/https，防堵 javascript: / data: XSS 與非法屬性注入
      */
@@ -461,6 +485,10 @@
         PINNED_TOOLS_STORAGE_KEY,
         VIEW_MODE_STORAGE_KEY,
         MAX_PINNED_TOOLS,
+        ACCESS_BADGE_META,
+        TEACHING_SCENARIOS,
+        getAccessBadgeMeta,
+        filterProjectsByScenario,
         sanitizeImageUrl,
         sanitizeText,
         createClientRequestId,

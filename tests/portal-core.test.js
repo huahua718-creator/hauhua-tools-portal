@@ -267,3 +267,26 @@ test("P1/P2: View mode persistence, pinned tools (max 6), and anonymous click tr
     assert.equal(manifest.display, "standalone");
     assert.ok(fs.existsSync(path.join(__dirname, "..", "favicon.svg")));
 });
+
+test("Step 2: Teaching scenario filters and access badges work across all projects", () => {
+    const createData = require("../projects-data.js");
+    const { CUSTOM_PROJECTS } = createData({});
+
+    // Every project has a valid accessType
+    CUSTOM_PROJECTS.forEach(p => {
+        const meta = PortalCore.getAccessBadgeMeta(p.accessType);
+        assert.ok(meta && meta.label, `${p.id} must have valid accessType badge`);
+    });
+
+    const examIds = PortalCore.filterProjectsByScenario(CUSTOM_PROJECTS, "exam").map(p => p.id);
+    assert.ok(examIds.includes("omr-scanner") && examIds.includes("Scoring-system"));
+
+    const classIds = PortalCore.filterProjectsByScenario(CUSTOM_PROJECTS, "class").map(p => p.id);
+    assert.ok(classIds.includes("screenclassmanagement"));
+
+    const physicsIds = PortalCore.filterProjectsByScenario(CUSTOM_PROJECTS, "physics").map(p => p.id);
+    assert.ok(physicsIds.includes("physics-tracker") && physicsIds.includes("physics-portal"));
+
+    const eventIds = PortalCore.filterProjectsByScenario(CUSTOM_PROJECTS, "event").map(p => p.id);
+    assert.ok(eventIds.includes("liff-checkin") && eventIds.includes("GAS_Quick_Form"));
+});

@@ -13,6 +13,8 @@
                 id: "hwaba-principal",
                 title: "華爸校長 (邀約與客服)",
                 category: "teacher",
+                accessType: "line",
+                scenarios: [],
                 isPrincipal: true,
                 roleName: "華爸，一位物理老師 × 數位創客 × 魔術師",
                 description: "我是這座像素校園的校長華爸，本人是華爸，一位物理老師（非真實學校校長職稱），已開發 14+ 免費教學與行政工具！歡迎邀約「研習分享」（AI 工具融入教學／班務自動化／數位魔術）與「魔術表演」（舞台／近距離／校園活動）。",
@@ -32,6 +34,8 @@
                 id: "physics-tracker",
                 title: "物理運動軌跡分析大屏",
                 category: "animation",
+                accessType: "instant",
+                scenarios: ["physics"],
                 roleName: "物理探究實驗室創客",
                 description: "運動影片分析總要裝軟體又卡頓？手機掃碼離線追蹤，240FPS 單雙點軌跡、擬合與 5 大感測實驗一次搞定！",
                 highlights: [
@@ -58,6 +62,8 @@
                 id: "physics-portal",
                 title: "物理互動動畫教學大廳",
                 category: "animation",
+                accessType: "instant",
+                scenarios: ["physics"],
                 roleName: "物理模擬動畫研究員",
                 description: "力學與光學概念難用板書講清？內建 19 款物理模擬動畫與 4 款互動遊戲，大屏平板即開即玩！",
                 highlights: [
@@ -84,6 +90,8 @@
                 id: "ampere-right-hand-3d",
                 title: "安培右手定律互動實驗室",
                 category: "animation",
+                accessType: "instant",
+                scenarios: ["physics"],
                 roleName: "電磁學 3D 體感講師",
                 description: "安培右手比半天還是方向搞混？手機陀螺儀連動 3D 透明右手，融合 2D 考題與全班同樂競賽！",
                 highlights: [
@@ -112,6 +120,8 @@
                 id: "screen-remote",
                 title: "大屏無線投屏助手",
                 category: "interactive",
+                accessType: "instant",
+                scenarios: ["class", "physics"],
                 roleName: "無線投屏互動創客",
                 description: "教室沒實物投影機、傳檔又要接線？掃 QR 碼 3 秒把手機變無線實物投影、P2P 傳檔與雙向白板！",
                 highlights: [
@@ -138,6 +148,8 @@
                 id: "classroom-swiss-battle-platform",
                 title: "課堂即時多人對戰平台",
                 category: "interactive",
+                accessType: "instant",
+                scenarios: ["class"],
                 roleName: "課堂電競對戰設計師",
                 description: "課堂搶答總只有少數同學舉手？全班掃碼 1v1 瑞士制對戰不淘汰，貼上試算表秒變電競題庫！",
                 highlights: [
@@ -164,6 +176,8 @@
                 id: "live-stage-interact",
                 title: "千人現場即時互動系統",
                 category: "interactive",
+                accessType: "instant",
+                scenarios: ["event"],
                 roleName: "千人舞台互動魔術師",
                 description: "親師座談或演講台下互動冷場？千人掃碼高併發投票零掉票，動態氣泡圖、天平與彈幕炒熱全場！",
                 highlights: [
@@ -191,6 +205,8 @@
                 id: "Scoring-system",
                 title: "成績管理系統",
                 category: "teacher",
+                accessType: "sheet",
+                scenarios: ["exam"],
                 roleName: "成績 AI 分析導師",
                 description: "考完試手動登分算五標熬夜到半夜？拍照 AI 辨識手寫成績單，自動產出雷達圖與家長查詢端！",
                 highlights: [
@@ -217,6 +233,8 @@
                 id: "omr-scanner",
                 title: "OMR 答案卡讀卡系統",
                 category: "teacher",
+                accessType: "instant",
+                scenarios: ["exam"],
                 roleName: "極速讀卡與試卷工坊",
                 description: "改答案卡改到半夜、還要重打考卷？手機鏡頭免費用 OpenCV 極速讀卡，還支援試卷重排與一鍵推播大屏檢討！",
                 highlights: [
@@ -243,6 +261,8 @@
                 id: "screenclassmanagement",
                 title: "大屏班務系統",
                 category: "teacher",
+                accessType: "instant",
+                scenarios: ["class"],
                 roleName: "智慧教室班務長",
                 description: "班務瑣事佔滿下課時間？座位表、聯絡簿、缺交一屏搞定，支援 AI 語音辨識與三端同步！",
                 highlights: [
@@ -269,6 +289,8 @@
                 id: "ClassLineBot",
                 title: "導師自動回覆機器人",
                 category: "teacher",
+                accessType: "line",
+                scenarios: ["class"],
                 roleName: "親師溝通 AI 導師助教",
                 description: "下班假日家長重複問校務訊息？GAS 零伺服器 0.5 秒快取秒回，自動同步行事曆與公告！",
                 highlights: [
@@ -296,6 +318,8 @@
                 id: "linebot-shcool-notifier",
                 title: "學校召集人通報秘書",
                 category: "admin",
+                accessType: "line",
+                scenarios: ["event"],
                 roleName: "校務派報行政專員",
                 description: "行政群組公文與附件常被洗版？AI 每日兩次過濾閒聊統整摘要，備份附件並批次寄發日報！",
                 highlights: [
@@ -322,6 +346,8 @@
                 id: "liff-checkin",
                 title: "會議簽到系統",
                 category: "admin",
+                accessType: "instant",
+                scenarios: ["event"],
                 roleName: "極速會議簽到專員",
                 description: "會議簽到還在傳紙本排隊？掃 QR 碼結合 GPS 定位秒速簽到，即時統計出席率與未簽到名單！",
                 highlights: [
@@ -348,6 +374,8 @@
                 id: "SmartEquipmentLoanSystem",
                 title: "智慧型器材借閱管理系統",
                 category: "admin",
+                accessType: "sheet",
+                scenarios: ["event"],
                 roleName: "校園器材資產管理師",
                 description: "器材借還靠紙本漏填又怕催還尷尬？手機掃碼 3 秒借出、PIN 碼分流點收與逾期自動寄信！",
                 highlights: [
@@ -375,6 +403,8 @@
                 id: "gas-exam-invigilation-system",
                 title: "學校段考與監考智慧管理系統",
                 category: "admin",
+                accessType: "sheet",
+                scenarios: ["exam"],
                 roleName: "教學試務排班管理師",
                 description: "段考算鐘點、避外務、排樓層監考表好燒腦？試算表自動分階段排班、點擊對調並附番茄鐘看板！",
                 highlights: [
@@ -402,6 +432,8 @@
                 id: "GAS_Quick_Form",
                 title: "校園快速報名表單",
                 category: "admin",
+                accessType: "sheet",
+                scenarios: ["event"],
                 roleName: "AI 表單報名與收據專員",
                 description: "辦活動做報名表、算折扣印收據太繁瑣？貼上公告 AI 自動建表，支援學號預帶與批次印章收據！",
                 highlights: [
