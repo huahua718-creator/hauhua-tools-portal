@@ -220,7 +220,7 @@
                     <h1 class="text-base md:text-xl font-black tracking-wider text-slate-900 truncate">華爸的數位工具</h1>
                     <span class="bg-amber-400 text-slate-900 text-[10px] md:text-xs px-1.5 py-0.5 border border-slate-900 font-black">PIXEL CAMPUS</span>
                     <span id="christmasHudBadge"
-                        class="hidden bg-red-600 text-amber-200 text-[10px] md:text-xs px-1.5 py-0.5 border border-slate-900 font-black">🎄 聖誕雪夜</span>
+                        class="hidden bg-red-600 text-amber-200 text-[10px] md:text-xs px-1.5 py-0.5 border border-slate-900 font-black">🎆 2027 新年煙火</span>
                 </div>
                 <p class="text-[11px] md:text-xs text-slate-600 truncate">把時間還給教學，把魔法留給課堂</p>
             </div>
@@ -410,10 +410,15 @@
                 <span class="text-[11px] text-slate-300 hidden sm:inline">拖曳旋轉視角 · 點擊小人開啟工具</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-                <button onclick="openChristmasScratchModal()" id="hudScratchBtn" title="期間限定！製作聖誕專屬照片刮刮樂送朋友"
+                <button onclick="triggerCampusFireworkShow(3)" id="hudFireworkBtn" title="在 3D 校園夜空施放 2027 跨年煙火！"
+                    class="hidden pixel-btn bg-amber-400 hover:bg-amber-300 text-slate-900 px-2.5 py-1 text-xs font-black items-center gap-1">
+                    <span>🎆</span>
+                    <span class="hidden sm:inline">放煙火</span>
+                </button>
+                <button onclick="openChristmasScratchModal()" id="hudScratchBtn" title="期間限定！製作 2027 新年煙火照片刮刮樂送朋友"
                     class="hidden pixel-btn bg-red-600 hover:bg-red-500 text-amber-100 px-2.5 py-1 text-xs font-black items-center gap-1">
-                    <span>🎄</span>
-                    <span class="hidden sm:inline">聖誕刮刮樂</span>
+                    <span>🧧</span>
+                    <span class="hidden sm:inline">新年刮刮樂</span>
                 </button>
                 <button onclick="triggerSchoolBell()" id="bellModeBtn" title="敲響鐘樓！切換：上課回教室 ↔ 下課衝操場 ↔ 自由漫步"
                     class="pixel-btn bg-orange-400 hover:bg-orange-300 text-slate-900 px-2.5 py-1 text-xs font-bold flex items-center gap-1">
@@ -479,8 +484,8 @@
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                         <button id="tourChristmasBtn" onclick="walkVisitorToSpot('christmas')" data-spot="christmas"
-                            class="hidden tour-spot-btn pixel-btn bg-red-200 hover:bg-red-300 text-red-950 px-2 py-1 text-xs font-black truncate">🎄
-                            聖誕廣場</button>
+                            class="hidden tour-spot-btn pixel-btn bg-red-200 hover:bg-red-300 text-red-950 px-2 py-1 text-xs font-black truncate">🎆
+                            煙火廣場</button>
                         <button onclick="walkVisitorToSpot('animation')" data-spot="animation"
                             class="tour-spot-btn pixel-btn bg-sky-200 hover:bg-sky-300 text-slate-900 px-2 py-1 text-xs font-bold truncate">🧪
                             科學實驗室</button>
@@ -511,15 +516,15 @@
                 <!-- 可收合：互動表情抽屜 -->
                 <div id="tourEmojiDrawer" class="hidden pixel-box p-2 bg-amber-50/95 max-w-[92vw] shadow-xl">
                     <div class="flex flex-wrap items-center justify-center gap-1.5">
-                        <button onclick="sendVisitorEmote('🎅', 'star')"
-                            class="xmas-emote-btn hidden pixel-btn bg-red-50 hover:bg-red-100 px-2 py-1 text-sm" title="聖誕快樂">🎅</button>
-                        <button onclick="sendVisitorEmote('🎄', 'star')"
-                            class="xmas-emote-btn hidden pixel-btn bg-emerald-50 hover:bg-emerald-100 px-2 py-1 text-sm"
-                            title="聖誕樹">🎄</button>
-                        <button onclick="sendVisitorEmote('🎁', 'star')"
-                            class="xmas-emote-btn hidden pixel-btn bg-amber-50 hover:bg-amber-100 px-2 py-1 text-sm" title="送禮物">🎁</button>
-                        <button onclick="sendVisitorEmote('⛄', 'bubble')"
-                            class="xmas-emote-btn hidden pixel-btn bg-sky-50 hover:bg-sky-100 px-2 py-1 text-sm" title="堆雪人">⛄</button>
+                        <button onclick="sendVisitorEmote('🎆', 'star'); triggerCampusFireworkShow(2);"
+                            class="xmas-emote-btn hidden pixel-btn bg-amber-50 hover:bg-amber-100 px-2 py-1 text-sm" title="施放煙火">🎆</button>
+                        <button onclick="sendVisitorEmote('🧧', 'star')"
+                            class="xmas-emote-btn hidden pixel-btn bg-red-50 hover:bg-red-100 px-2 py-1 text-sm"
+                            title="新年快樂">🧧</button>
+                        <button onclick="sendVisitorEmote('✨', 'star')"
+                            class="xmas-emote-btn hidden pixel-btn bg-yellow-50 hover:bg-yellow-100 px-2 py-1 text-sm" title="璀璨跨年">✨</button>
+                        <button onclick="sendVisitorEmote('🥂', 'star')"
+                            class="xmas-emote-btn hidden pixel-btn bg-purple-50 hover:bg-purple-100 px-2 py-1 text-sm" title="慶祝新年">🥂</button>
                         <button onclick="sendVisitorEmote('👋', 'star')"
                             class="pixel-btn bg-white hover:bg-amber-100 px-2 py-1 text-sm" title="揮手打招呼">👋</button>
                         <button onclick="sendVisitorEmote('❤️', 'heart')"
@@ -854,7 +859,7 @@
         </div>
     </div>
 
-    <!-- ================= 期間限定：聖誕專屬照片刮刮樂 Modal ================= -->
+    <!-- ================= 期間限定：2027 新年煙火照片刮刮樂 Modal ================= -->
     <div id="christmasScratchModal"
         class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-4"
         onclick="if(event.target===this) closeChristmasScratchModal()">
@@ -863,29 +868,28 @@
                 <div class="flex items-center gap-2">
                     <span
                         class="px-2 py-0.5 text-xs font-black bg-amber-400 text-slate-900 border border-slate-900">期間限定</span>
-                    <h2 class="text-base md:text-lg font-black">🎄 專屬照片刮刮樂</h2>
+                    <h2 class="text-base md:text-lg font-black">🎆 2027 新年煙火照片刮刮樂</h2>
                 </div>
                 <button onclick="closeChristmasScratchModal()"
                     class="pixel-btn bg-slate-900 hover:bg-slate-700 text-white w-8 h-8 flex items-center justify-center font-black">✕</button>
             </div>
             <div class="p-4 space-y-3 text-slate-800">
-                <p class="text-sm font-black text-red-900">✨ 華爸的數位魔法・聖誕限定企劃！</p>
-                <p class="text-xs leading-relaxed text-slate-700">上傳你的專屬照片，或直接選用 4 款內建聖誕插圖，10 秒做出會下雪、有音樂盒《Jingle
-                    Bells》旋律與彩帶特效的互動刮刮樂，透過 LINE 傳給朋友一起刮開驚喜！</p>
+                <p class="text-sm font-black text-red-900">✨ 華爸的數位魔法・2027 新年煙火企劃！</p>
+                <p class="text-xs leading-relaxed text-slate-700">上傳你的專屬照片，或選用 4 款內建新年燙金插圖（璀璨煙火夜空／喜慶燈籠／開運紅包／2027 星願券），刮開後會在夜空綻放互動煙火與新年音樂盒旋律，還能點擊螢幕隨時放煙火！</p>
                 <div class="bg-white border-2 border-slate-900 p-2.5 text-xs space-y-1 text-slate-700">
-                    <div>🎨 <b>3 款聖誕限定刮刮漆</b>：聖誕紅金／雪夜星空／暖心松果綠</div>
-                    <div>🎉 <b>刮開驚喜特效</b>：彩帶撒落動畫 ＋ 音樂盒旋律</div>
-                    <div>🔒 <b>隱私安心保護</b>：上傳照片將於 7 天後自動刪除</div>
+                    <div>🎨 <b>4 款新年限定金屬箔</b>：喜慶御紅金箔／跨年煙火夜藍／翡翠開運金箔／皇家香檳金</div>
+                    <div>🎆 <b>刮開驚喜特效</b>：滿天互動煙火秀 ＋ 新年慶祝旋律</div>
+                    <div>🔒 <b>隱私安心保護</b>：上傳照片將於 24 小時後自動永久刪除</div>
                 </div>
                 <div class="flex flex-col gap-2 pt-1">
                     <a href="https://liff.line.me/2012966023-6sNt2hVz" target="_blank" rel="noopener noreferrer"
-                        onclick="SoundFX.playSparkle()"
+                        onclick="SoundFX.playFirework()"
                         class="pixel-btn bg-red-600 hover:bg-red-500 text-white py-2.5 px-4 text-center text-sm font-black">
-                        🎁 立即製作我的聖誕刮刮樂（LINE 開啟）
+                        🧧 立即製作我的新年煙火刮刮樂（LINE 開啟）
                     </a>
                     <button onclick="closeChristmasScratchModal()"
                         class="pixel-btn bg-slate-200 hover:bg-slate-300 text-slate-900 py-1.5 text-xs font-bold">
-                        繼續逛雪夜校園 ⛄
+                        繼續放煙火逛校園 🎆
                     </button>
                 </div>
             </div>
@@ -1348,13 +1352,14 @@
             "⚖️ 動量守恆定律：在無外力作用下，碰撞前後系統的總動量恆定不變，這也是撞球與火箭推進的核心原理！"
         ];
 
-        // 🎄 期間限定：聖誕雪夜主題開關（2026/12/25 之後自動切回一般像素校園，亦可透過 ?xmas=1 / ?xmas=0 測試）
-        const CHRISTMAS_THEME = (function () {
+        // 🎆 期間限定：2027 新年煙火主題開關（2027/01/15 之後自動切回一般像素校園，亦可透過 ?ny=1 / ?ny=0 測試）
+        const NEW_YEAR_THEME = (function () {
             const sp = new URLSearchParams(window.location.search);
-            if (sp.get("xmas") === "1") return true;
-            if (sp.get("xmas") === "0") return false;
-            return new Date() < new Date("2026-12-26T00:00:00+08:00");
+            if (sp.get("ny") === "1") return true;
+            if (sp.get("ny") === "0") return false;
+            return new Date() < new Date("2027-01-16T00:00:00+08:00");
         })();
+        const CHRISTMAS_THEME = false;
         // 🔧 維護模式開關（僅網址帶 ?maintain=1 時顯示 AI 擴充規格書 & 萬用咒語）
         const IS_MAINTAIN_MODE = new URLSearchParams(window.location.search).get("maintain") === "1";
         const SCRATCH_CARD_LIFF_URL = "https://liff.line.me/2012966023-6sNt2hVz";
@@ -1389,14 +1394,12 @@
                 osc.start(now);
                 osc.stop(now + duration);
             },
-            // 上下課鐘聲（聖誕模式為 8-bit《Jingle Bells》短旋律，平時為西敏寺鐘聲）
+            // 上下課鐘聲（新年模式為歡樂五聲音階短旋律，平時為西敏寺鐘聲）
             playBell() {
-                if (CHRISTMAS_THEME) {
+                if (NEW_YEAR_THEME) {
                     [
-                        [659.25, 0.00, 0.14], [659.25, 0.16, 0.14], [659.25, 0.32, 0.28],
-                        [659.25, 0.64, 0.14], [659.25, 0.80, 0.14], [659.25, 0.96, 0.28],
-                        [659.25, 1.28, 0.14], [783.99, 1.44, 0.14], [523.25, 1.60, 0.20],
-                        [587.33, 1.82, 0.12], [659.25, 1.96, 0.48]
+                        [523.25, 0.00, 0.14], [587.33, 0.14, 0.14], [659.25, 0.28, 0.16],
+                        [783.99, 0.46, 0.16], [880.00, 0.64, 0.20], [1046.5, 0.88, 0.45]
                     ].forEach(([f, t, d]) => this.playTone(f, t, d, "triangle", 0.14));
                     return;
                 }
@@ -1406,6 +1409,42 @@
                     [587.33, 0.56, 0.26],
                     [392.00, 0.84, 0.55]
                 ].forEach(([f, t, d]) => this.playTone(f, t, d, "triangle", 0.14));
+            },
+            // 🎆 跨年煙火升空哨音＋低沉綻放＋高音星芒閃爍
+            playFirework() {
+                const ctx = this.ensureCtx();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                // 升空哨音
+                const whistle = ctx.createOscillator();
+                const wGain = ctx.createGain();
+                whistle.type = "sine";
+                whistle.frequency.setValueAtTime(320, now);
+                whistle.frequency.exponentialRampToValueAtTime(880, now + 0.22);
+                wGain.gain.setValueAtTime(0.05, now);
+                wGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                whistle.connect(wGain);
+                wGain.connect(ctx.destination);
+                whistle.start(now);
+                whistle.stop(now + 0.25);
+
+                // 低沉綻放撞擊聲
+                const thump = ctx.createOscillator();
+                const tGain = ctx.createGain();
+                thump.type = "triangle";
+                thump.frequency.setValueAtTime(140, now + 0.22);
+                thump.frequency.exponentialRampToValueAtTime(45, now + 0.52);
+                tGain.gain.setValueAtTime(0.16, now + 0.22);
+                tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                thump.connect(tGain);
+                tGain.connect(ctx.destination);
+                thump.start(now + 0.22);
+                thump.stop(now + 0.56);
+
+                // 高音閃爍星芒
+                [1318.5, 1567.98, 2093.0].forEach((freq, idx) => {
+                    this.playTone(freq, 0.26 + idx * 0.055, 0.18, "sine", 0.055);
+                });
             },
             // 魔術琶音（C5 - E5 - G5 - B5 - C6 - E6）
             playMagic() {
@@ -1645,7 +1684,7 @@
         });
 
         const CAMPUS_TOUR_SPOTS = {
-            christmas: { x: 0, z: 7, label: "🎄 聖誕廣場", hint: "🎄 已抵達雪夜聖誕廣場！點擊閃亮的 3D 聖誕樹即可開啟期間限定「專屬照片刮刮樂」喔！" },
+            christmas: { x: 0, z: 7, label: "🎆 煙火廣場", hint: "🎆 已抵達 2027 跨年煙火廣場！點擊中央煙火發射台可施放煙火並開啟「新年煙火刮刮樂」喔！" },
             animation: { x: -22, z: -8, label: "🧪 科學實驗室", hint: "🧪 已抵達科學實驗室！點實驗桌上的酒精燈、三稜鏡或物理小人互動吧～" },
             interactive: { x: 22, z: -8, label: "🎩 魔術社團", hint: "🎩 已抵達魔術社團！點紅絨桌上的魔術高禮帽或小白兔試試隨機抽卡！" },
             teacher: { x: -22, z: 22, label: "🏫 智慧教室", hint: "🏫 已抵達智慧教室！點擊各教師工具小人可查看成績、大屏與導師助教系統～" },
@@ -2021,7 +2060,7 @@
             if (titleEl) {
                 titleEl.textContent = (liffProfile && liffProfile.displayName)
                     ? `Hi ${liffProfile.displayName}！華爸校長歡迎您`
-                    : (CHRISTMAS_THEME ? "華爸校長歡迎您！🎄" : "華爸校長歡迎您！");
+                    : (NEW_YEAR_THEME ? "華爸校長歡迎您！🎆" : "華爸校長歡迎您！");
             }
             if (subEl) {
                 subEl.textContent = "像素校園角色 · 本人是物理老師兼魔術師";
@@ -2058,13 +2097,13 @@
             const iconEl = document.getElementById("welcomeHeaderIcon");
             const titleEl = document.getElementById("welcomeHeaderTitle");
             if (iconEl) iconEl.textContent = "🎩";
-            if (titleEl) titleEl.textContent = CHRISTMAS_THEME
-                ? "華爸校長歡迎您！🎄"
+            if (titleEl) titleEl.textContent = NEW_YEAR_THEME
+                ? "華爸校長歡迎您！🎆"
                 : "華爸校長歡迎您！";
             if (subEl) {
                 subEl.textContent = (liffProfile && liffProfile.displayName)
-                    ? `👋 Hi ${liffProfile.displayName}！歡迎光臨華爸的 3D ${CHRISTMAS_THEME ? "聖誕雪夜" : "像素"}校園`
-                    : `歡迎光臨華爸的 3D ${CHRISTMAS_THEME ? "聖誕雪夜" : "像素"}校園！`;
+                    ? `👋 Hi ${liffProfile.displayName}！歡迎光臨華爸的 3D ${NEW_YEAR_THEME ? "2027 新年煙火" : "像素"}校園`
+                    : `歡迎光臨華爸的 3D ${NEW_YEAR_THEME ? "2027 新年煙火" : "像素"}校園！`;
             }
             if (isManual) SoundFX.playClick();
             modal.classList.remove("hidden");
@@ -2093,6 +2132,9 @@
         let visitorNpcs = [];
         let interactivePropsGroup = null;
         let particles3D = [];
+        const fireworks3D = [];
+        let lastAutoFireworkTime = 0;
+        let sharedFireworkGeo = null;
         let hoveredNPC = null;
         let hoveredVisitor = null;
         let hoveredProp = null;
@@ -2349,20 +2391,24 @@
             buildFourZonePavilions();
             buildWishBulletinBoard();
             buildNightEnvironmentProps();
-            if (CHRISTMAS_THEME) {
-                buildChristmasCampusDecorations();
+            if (NEW_YEAR_THEME) {
+                buildNewYearCampusDecorations();
                 const xb = document.getElementById("christmasHudBadge");
+                const xf = document.getElementById("hudFireworkBtn");
                 const xs = document.getElementById("hudScratchBtn");
                 const xt = document.getElementById("tourChristmasBtn");
                 if (xb) xb.classList.remove("hidden");
+                if (xf) { xf.classList.remove("hidden"); xf.classList.add("flex"); }
                 if (xs) { xs.classList.remove("hidden"); xs.classList.add("flex"); }
                 if (xt) xt.classList.remove("hidden");
                 document.querySelectorAll(".xmas-emote-btn").forEach(el => el.classList.remove("hidden"));
             } else {
                 const xb = document.getElementById("christmasHudBadge");
+                const xf = document.getElementById("hudFireworkBtn");
                 const xs = document.getElementById("hudScratchBtn");
                 const xt = document.getElementById("tourChristmasBtn");
                 if (xb) xb.classList.add("hidden");
+                if (xf) { xf.classList.add("hidden"); xf.classList.remove("flex"); }
                 if (xs) { xs.classList.add("hidden"); xs.classList.remove("flex"); }
                 if (xt) xt.classList.add("hidden");
                 document.querySelectorAll(".xmas-emote-btn").forEach(el => el.classList.add("hidden"));
@@ -2375,7 +2421,7 @@
             scene.add(visitorGroup);
 
             setupCanvasInteractions(canvas);
-            if (CHRISTMAS_THEME) {
+            if (NEW_YEAR_THEME) {
                 applyDayNightMode("night", true);
             }
         }
@@ -2427,7 +2473,7 @@
             const clockFace = makeBox(5.2, 5.2, 0.6, 0xffffff, 0, 21.5, -26.9, { emissive: 0xfef08a, emissiveIntensity: 0.15 });
             const clockFrame = makeBox(5.8, 5.8, 0.4, 0x1e293b, 0, 21.5, -27.0);
             const clockHand = makeBox(0.35, 2.0, 0.3, 0xdc2626, 0, 22.1, -26.5);
-            const clockHint = CHRISTMAS_THEME ? "🔔 點擊鐘樓：敲響 8-bit《Jingle Bells》聖誕鐘聲！" : "🔔 點擊鐘樓：敲響上下課鐘聲！";
+            const clockHint = NEW_YEAR_THEME ? "🔔 點擊鐘樓：敲響新年喜慶鐘聲並施放煙火！" : "🔔 點擊鐘樓：敲響上下課鐘聲！";
             markInteractiveProp(clockFace, "clock", clockHint);
             markInteractiveProp(clockFrame, "clock", clockHint);
             markInteractiveProp(clockHand, "clock", clockHint);
@@ -2436,8 +2482,8 @@
             sceneLighting.emissives.push({ mesh: clockFace, dayIntensity: 0.15, nightIntensity: 0.9 });
             // 學校大招牌
             const schoolSign = makeSignBoard(
-                CHRISTMAS_THEME ? "🎄 華爸的數位工具 SNOWY CAMPUS 🎅" : "🏫 華爸的數位工具 PIXEL CAMPUS",
-                CHRISTMAS_THEME ? "#7f1d1d" : "#1e293b",
+                NEW_YEAR_THEME ? "🎆 華爸的數位工具 2027 NEW YEAR 🧧" : "🏫 華爸的數位工具 PIXEL CAMPUS",
+                NEW_YEAR_THEME ? "#7f1d1d" : "#1e293b",
                 "#fde047",
                 26,
                 3.2
@@ -2712,119 +2758,137 @@
             sceneLighting.starField = starGroup;
         }
 
-        // 🎄 建構期間限定 3D 聖誕雪夜校園裝飾（中央巨型像素聖誕樹、禮物盒、雪人與全校園飄雪）
-        function buildChristmasCampusDecorations() {
-            // 1. 中央廣場 3D 巨型像素聖誕樹（點擊開啟期間限定「專屬照片刮刮樂」）
-            const treeGroup = new THREE.Group();
-            treeGroup.position.set(0, 0.3, -1);
+        // 🎆 建構期間限定 2027 新年煙火校園裝飾（中央煙火發射台、喜慶紅燈籠柱與互動煙火系統）
+        function buildNewYearCampusDecorations() {
+            // 1. 中央廣場 3D 跨年煙火發射台（點擊放煙火並開啟「新年煙火刮刮樂」）
+            const stageGroup = new THREE.Group();
+            stageGroup.position.set(0, 0.3, -1);
 
-            // 紅白基座＋樹幹
-            treeGroup.add(makeBox(7.2, 0.55, 7.2, 0x991b1b, 0, 0.28, 0));
-            treeGroup.add(makeBox(6.4, 0.35, 6.4, 0xf8fafc, 0, 0.65, 0));
-            treeGroup.add(makeBox(1.8, 2.6, 1.8, 0x78350f, 0, 1.8, 0));
+            // 金邊紅底雙層舞台基座
+            stageGroup.add(makeBox(7.6, 0.6, 7.6, 0x991b1b, 0, 0.3, 0));
+            stageGroup.add(makeBox(7.85, 0.16, 7.85, 0xfacc15, 0, 0.62, 0, { emissive: 0xf59e0b, emissiveIntensity: 0.45, castShadow: false }));
+            stageGroup.add(makeBox(5.6, 0.45, 5.6, 0x7f1d1d, 0, 0.9, 0));
+            stageGroup.add(makeBox(5.8, 0.14, 5.8, 0xfde047, 0, 1.15, 0, { emissive: 0xf59e0b, emissiveIntensity: 0.45, castShadow: false }));
 
-            // 4 層體素松葉＋白色像素積雪邊
-            const tiers = [
-                { y: 3.4, w: 6.4, h: 2.2, color: 0x166534 },
-                { y: 5.4, w: 5.0, h: 2.1, color: 0x15803d },
-                { y: 7.3, w: 3.6, h: 2.0, color: 0x16a34a },
-                { y: 9.0, w: 2.2, h: 1.7, color: 0x22c55e }
-            ];
-            const ornamentColors = [0xef4444, 0xfacc15, 0x38bdf8, 0xf472b6, 0xfb923c];
-            let ornamentIdx = 0;
-
-            tiers.forEach(t => {
-                treeGroup.add(makeBox(t.w, t.h, t.w, t.color, 0, t.y, 0));
-                treeGroup.add(makeBox(t.w + 0.16, 0.28, t.w + 0.16, 0xf8fafc, 0, t.y + t.h * 0.45, 0, { castShadow: false }));
-                // 四面閃爍像素彩燈
-                const half = t.w / 2 + 0.12;
-                [
-                    [half, t.y, t.w * 0.22], [-half, t.y, -t.w * 0.22],
-                    [t.w * 0.22, t.y, half], [-t.w * 0.22, t.y, -half]
-                ].forEach(([ox, oy, oz]) => {
-                    const c = ornamentColors[ornamentIdx % ornamentColors.length];
-                    const bulb = makeBox(0.42, 0.42, 0.42, c, ox, oy, oz, {
-                        emissive: c,
-                        emissiveIntensity: 0.95,
-                        castShadow: false
-                    });
-                    treeGroup.add(bulb);
-                    animatedProps.xmasOrnaments.push({ mesh: bulb, phase: ornamentIdx * 0.85 });
-                    ornamentIdx++;
-                });
+            // 四座傾斜煙火砲管（黑鐵金環）
+            [
+                [-1.6, -1.6, 0.16, 0.16],
+                [1.6, -1.6, -0.16, 0.16],
+                [-1.6, 1.6, 0.16, -0.16],
+                [1.6, 1.6, -0.16, -0.16]
+            ].forEach(([tx, tz, rz, rx]) => {
+                const tube = new THREE.Group();
+                tube.position.set(tx, 1.2, tz);
+                tube.rotation.z = rz;
+                tube.rotation.x = rx;
+                tube.add(makeBox(0.95, 2.5, 0.95, 0x1e293b, 0, 1.25, 0));
+                tube.add(makeBox(1.12, 0.28, 1.12, 0xfacc15, 0, 2.35, 0, { emissive: 0xf59e0b, emissiveIntensity: 0.55, castShadow: false }));
+                tube.add(makeBox(1.12, 0.24, 1.12, 0xdc2626, 0, 1.1, 0, { castShadow: false }));
+                stageGroup.add(tube);
             });
 
-            // 頂端發光旋轉像素星星
-            const starMesh = makeBox(1.35, 1.35, 0.45, 0xfacc15, 0, 10.9, 0, {
+            // 四角喜慶紅燈籠小柱
+            let lanternIdx = 0;
+            [[-3.2, -3.2], [3.2, -3.2], [-3.2, 3.2], [3.2, 3.2]].forEach(([lx, lz]) => {
+                stageGroup.add(makeBox(0.45, 3.4, 0.45, 0x451a03, lx, 2.0, lz));
+                const lantern = makeBox(1.05, 1.2, 1.05, 0xef4444, lx, 4.1, lz, {
+                    emissive: 0xf97316,
+                    emissiveIntensity: 1.0,
+                    castShadow: false
+                });
+                stageGroup.add(lantern);
+                stageGroup.add(makeBox(0.7, 0.22, 0.7, 0xfacc15, lx, 4.8, lz, { castShadow: false }));
+                stageGroup.add(makeBox(0.7, 0.22, 0.7, 0xfacc15, lx, 3.4, lz, { castShadow: false }));
+                animatedProps.xmasOrnaments.push({ mesh: lantern, phase: lanternIdx * 0.9 });
+                lanternIdx++;
+            });
+
+            // 中央旋轉金色 2027 像素星芒徽章
+            const starMesh = makeBox(1.7, 1.7, 0.52, 0xfacc15, 0, 6.2, 0, {
                 emissive: 0xfde047,
                 emissiveIntensity: 1.25,
                 castShadow: false
             });
             starMesh.rotation.z = Math.PI / 4;
-            treeGroup.add(starMesh);
+            stageGroup.add(starMesh);
             animatedProps.xmasStar = starMesh;
 
-            // 聖誕樹暖金點光源（點亮整個雪夜中央廣場）
-            const treeLight = new THREE.PointLight(0xfde68a, 1.5, 36);
-            treeLight.position.set(0, 7.5, 0);
-            treeGroup.add(treeLight);
+            // 暖金舞台點光源
+            const stageLight = new THREE.PointLight(0xfde68a, 1.65, 40);
+            stageLight.position.set(0, 6.5, 0);
+            stageGroup.add(stageLight);
 
-            // 樹下 5 個彩色像素禮物盒
-            [
-                [-2.4, 1.35, 2.1, 1.3, 1.1, 1.3, 0xdc2626, 0xfacc15],
-                [2.3, 1.25, 2.0, 1.1, 0.9, 1.1, 0x2563eb, 0xf8fafc],
-                [0.2, 1.2, 2.7, 1.2, 0.85, 1.0, 0x16a34a, 0xef4444],
-                [-2.5, 1.2, -1.9, 1.1, 0.9, 1.1, 0xa855f7, 0xfde047],
-                [2.4, 1.3, -1.8, 1.25, 1.0, 1.25, 0xf59e0b, 0xdc2626]
-            ].forEach(([gx, gy, gz, gw, gh, gd, boxC, ribC]) => {
-                treeGroup.add(makeBox(gw, gh, gd, boxC, gx, gy, gz));
-                treeGroup.add(makeBox(gw + 0.08, 0.2, 0.24, ribC, gx, gy + gh * 0.45, gz, { castShadow: false }));
-                treeGroup.add(makeBox(0.24, gh + 0.06, gd + 0.08, ribC, gx, gy, gz, { castShadow: false }));
+            // 發射台上方懸浮招牌
+            const stageSign = makeSignBoard("🎆 點擊放跨年煙火・做新年刮刮樂 🧧", "#991b1b", "#fde68a", 13.5, 1.9);
+            stageSign.position.set(0, 9.6, 0);
+            stageGroup.add(stageSign);
+
+            markInteractiveProp(stageGroup, "fireworkStage", "🎆 點擊煙火發射台：施放 2027 跨年煙火並開啟新年刮刮樂！");
+            interactivePropsGroup.add(stageGroup);
+
+            // 2. 廣場兩側喜慶紅燈籠迎賓柱
+            [[-8.5, 18], [8.5, 18]].forEach(([px, pz], idx) => {
+                const pillar = new THREE.Group();
+                pillar.position.set(px, 0.3, pz);
+                pillar.add(makeBox(1.8, 0.8, 1.8, 0x7f1d1d, 0, 0.4, 0));
+                pillar.add(makeBox(0.65, 4.4, 0.65, 0x451a03, 0, 2.8, 0));
+                const lantern = makeBox(1.75, 1.9, 1.75, 0xdc2626, 0, 5.5, 0, {
+                    emissive: 0xfb923c,
+                    emissiveIntensity: 0.95,
+                    castShadow: false
+                });
+                pillar.add(lantern);
+                pillar.add(makeBox(1.15, 0.28, 1.15, 0xfacc15, 0, 6.55, 0, { castShadow: false }));
+                pillar.add(makeBox(1.15, 0.28, 1.15, 0xfacc15, 0, 4.45, 0, { castShadow: false }));
+                pillar.add(makeBox(0.28, 1.1, 0.28, 0xfacc15, 0, 3.8, 0, { castShadow: false }));
+                animatedProps.xmasOrnaments.push({ mesh: lantern, phase: 2.0 + idx * 1.1 });
+                scene.add(pillar);
             });
+        }
 
-            // 聖誕樹上方懸浮期間限定招牌
-            const treeSign = makeSignBoard("🎄 期間限定：點擊做聖誕刮刮樂 🎁", "#991b1b", "#fde68a", 12, 1.9);
-            treeSign.position.set(0, 13.0, 0);
-            treeGroup.add(treeSign);
-
-            markInteractiveProp(treeGroup, "christmasTree", "🎄 點擊聖誕樹：開啟期間限定「專屬照片刮刮樂」！");
-            interactivePropsGroup.add(treeGroup);
-
-            // 2. 廣場兩側像素雪人 (⛄)
-            [[-8.5, 18], [8.5, 18]].forEach(([sx, sz]) => {
-                const sm = new THREE.Group();
-                sm.position.set(sx, 0.3, sz);
-                sm.add(makeBox(2.0, 1.8, 2.0, 0xf8fafc, 0, 0.9, 0));
-                sm.add(makeBox(1.4, 1.3, 1.4, 0xf8fafc, 0, 2.35, 0));
-                sm.add(makeBox(1.5, 0.3, 1.5, 0xdc2626, 0, 1.75, 0)); // 紅圍巾
-                sm.add(makeBox(0.22, 0.22, 0.55, 0xf97316, 0, 2.35, 0.85)); // 紅蘿蔔鼻
-                sm.add(makeBox(0.18, 0.18, 0.12, 0x0f172a, -0.32, 2.55, 0.72));
-                sm.add(makeBox(0.18, 0.18, 0.12, 0x0f172a, 0.32, 2.55, 0.72));
-                sm.add(makeBox(1.6, 0.2, 1.6, 0x1e293b, 0, 3.05, 0));
-                sm.add(makeBox(1.0, 0.85, 1.0, 0x1e293b, 0, 3.55, 0));
-                scene.add(sm);
-            });
-
-            // 3. 全校園 3D 像素飄雪粒子系統 (420 片輕量雪花)
-            const snowCount = 420;
-            const positions = new Float32Array(snowCount * 3);
-            for (let i = 0; i < snowCount; i++) {
-                positions[i * 3] = (Math.random() - 0.5) * 180;
-                positions[i * 3 + 1] = Math.random() * 68;
-                positions[i * 3 + 2] = (Math.random() - 0.5) * 150;
+        // 🎆 施放單發 3D 像素煙火（從地面升空後在夜空炸開彩色星芒粒子）
+        function launch3DFirework(originX = 0, originZ = -1, withSound = false) {
+            if (!scene) return;
+            if (!sharedFireworkGeo) {
+                sharedFireworkGeo = new THREE.BoxGeometry(1, 1, 1);
             }
-            const snowGeo = new THREE.BufferGeometry();
-            snowGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-            const snowMat = new THREE.PointsMaterial({
-                color: 0xffffff,
-                size: 0.75,
-                transparent: true,
-                opacity: 0.88,
-                depthWrite: false
+            const palette = [0xfacc15, 0xf43f5e, 0x38bdf8, 0xa855f7, 0x34d399, 0xfb923c, 0xffffff];
+            const colorHex = palette[Math.floor(Math.random() * palette.length)];
+            const rocketMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+            const rocketMesh = new THREE.Mesh(sharedFireworkGeo, rocketMat);
+            rocketMesh.scale.set(0.45, 1.15, 0.45);
+            rocketMesh.position.set(originX, 2.2, originZ);
+            scene.add(rocketMesh);
+
+            fireworks3D.push({
+                phase: "rise",
+                mesh: rocketMesh,
+                vx: (Math.random() - 0.5) * 0.08,
+                vy: 0.52 + Math.random() * 0.16,
+                vz: (Math.random() - 0.5) * 0.08,
+                targetY: 20 + Math.random() * 12,
+                colorHex,
+                withSound,
+                trailTick: 0
             });
-            const snowPoints = new THREE.Points(snowGeo, snowMat);
-            scene.add(snowPoints);
-            animatedProps.snowParticles = snowPoints;
+            if (withSound) {
+                SoundFX.playFirework();
+            }
+        }
+
+        function triggerCampusFireworkShow(count = 3) {
+            if (!scene) return;
+            const total = Math.max(1, Math.min(8, count));
+            for (let i = 0; i < total; i++) {
+                setTimeout(() => {
+                    const ox = (Math.random() - 0.5) * 26;
+                    const oz = -16 + Math.random() * 24;
+                    launch3DFirework(ox, oz, i < 2);
+                }, i * 280);
+            }
+            if (total >= 3) {
+                showToast("🎆 2027 新年快樂！跨年煙火已在校園夜空施放～", "✨");
+            }
         }
 
         // 🎅 為 3D 體素小人戴上像素聖誕帽
@@ -3812,9 +3876,8 @@
             } else if (interactType === "wishBoard") {
                 SoundFX.playClick();
                 toggleWishModal(true);
-            } else if (interactType === "christmasTree") {
-                SoundFX.playSparkle();
-                spawn3DParticles(0, 10.5, -1, "star", 18);
+            } else if (interactType === "fireworkStage" || interactType === "christmasTree") {
+                triggerCampusFireworkShow(3);
                 openChristmasScratchModal();
             }
         }
@@ -3838,6 +3901,10 @@
         function triggerSchoolBell(fromRemote = false, remoteMode = null, remoteBy = "") {
             SoundFX.playBell();
             spawn3DParticles(0, 22, -26.5, "star", 12);
+            if (NEW_YEAR_THEME) {
+                launch3DFirework(-10, -24, false);
+                setTimeout(() => launch3DFirework(10, -24, false), 220);
+            }
             const btnText = document.getElementById("bellModeBtnText");
 
             if (fromRemote && remoteMode) {
@@ -4016,10 +4083,10 @@
                     l.bulb.material.emissiveIntensity = 1.25;
                     l.light.intensity = 1.25;
                 });
-                if (iconEl) iconEl.textContent = CHRISTMAS_THEME ? "❄️" : "🌙";
-                if (textEl) textEl.textContent = CHRISTMAS_THEME ? "雪夜" : "夜間";
+                if (iconEl) iconEl.textContent = NEW_YEAR_THEME ? "🎆" : "🌙";
+                if (textEl) textEl.textContent = NEW_YEAR_THEME ? "煙火夜" : "夜間";
                 if (btnEl) btnEl.className = "pixel-btn bg-indigo-900 hover:bg-indigo-800 text-amber-200 px-2.5 py-2 text-xs md:text-sm font-bold flex items-center gap-1";
-                if (!silent) showToast(CHRISTMAS_THEME ? "❄️ 切換為【聖誕雪夜模式】：飄雪星空、巨型聖誕樹與溫暖燈火！" : "🌙 切換為【星空夜景模式】：校園路燈、實驗燒杯與大樓燈火通明！", "🌟");
+                if (!silent) showToast(NEW_YEAR_THEME ? "🎆 切換為【2027 新年煙火夜】：跨年煙火綻放、喜慶紅燈籠與璀璨星空！" : "🌙 切換為【星空夜景模式】：校園路燈、實驗燒杯與大樓燈火通明！", "🌟");
             }
         }
 
@@ -4144,26 +4211,103 @@
             }
             if (animatedProps.xmasStar) {
                 animatedProps.xmasStar.rotation.y = elapsed * 1.4;
-                animatedProps.xmasStar.position.y = 10.9 + Math.sin(elapsed * 3.0) * 0.18;
+                animatedProps.xmasStar.position.y = (NEW_YEAR_THEME ? 6.2 : 10.9) + Math.sin(elapsed * 3.0) * 0.22;
             }
             if (animatedProps.xmasOrnaments.length > 0) {
                 animatedProps.xmasOrnaments.forEach(o => {
-                    o.mesh.material.emissiveIntensity = 0.45 + (Math.sin(elapsed * 4.2 + o.phase) * 0.5 + 0.5) * 0.95;
+                    o.mesh.material.emissiveIntensity = 0.55 + (Math.sin(elapsed * 3.6 + o.phase) * 0.5 + 0.5) * 0.85;
                 });
             }
-            if (animatedProps.snowParticles) {
-                const posAttr = animatedProps.snowParticles.geometry.attributes.position;
-                for (let i = 0; i < posAttr.count; i++) {
-                    let ny = posAttr.getY(i) - 0.11;
-                    let nx = posAttr.getX(i) + Math.sin(elapsed * 0.9 + i) * 0.03;
-                    if (ny < 0.2) {
-                        ny = 66;
-                        nx = (Math.random() - 0.5) * 180;
+            // 🎆 新年煙火夜自動環境煙火（靜音，避免音效干擾；手動點擊才播放煙火音效）
+            if (NEW_YEAR_THEME && elapsed - lastAutoFireworkTime > 5.5) {
+                lastAutoFireworkTime = elapsed;
+                launch3DFirework((Math.random() - 0.5) * 32, -18 + Math.random() * 24, false);
+            }
+            // 更新 3D 煙火火箭與綻放粒子
+            for (let i = fireworks3D.length - 1; i >= 0; i--) {
+                const fw = fireworks3D[i];
+                if (fw.phase === "rise") {
+                    fw.mesh.position.x += fw.vx;
+                    fw.mesh.position.y += fw.vy;
+                    fw.mesh.position.z += fw.vz;
+                    fw.trailTick++;
+                    if (fw.trailTick % 2 === 0) {
+                        const tMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.9 });
+                        const tMesh = new THREE.Mesh(sharedFireworkGeo, tMat);
+                        tMesh.scale.set(0.28, 0.28, 0.28);
+                        tMesh.position.copy(fw.mesh.position);
+                        scene.add(tMesh);
+                        fireworks3D.push({
+                            phase: "spark",
+                            mesh: tMesh,
+                            vx: (Math.random() - 0.5) * 0.03,
+                            vy: -0.02,
+                            vz: (Math.random() - 0.5) * 0.03,
+                            life: 14,
+                            maxLife: 14,
+                            baseScale: 0.28
+                        });
                     }
-                    posAttr.setY(i, ny);
-                    posAttr.setX(i, nx);
+                    if (fw.mesh.position.y >= fw.targetY) {
+                        const bx = fw.mesh.position.x, by = fw.mesh.position.y, bz = fw.mesh.position.z;
+                        scene.remove(fw.mesh);
+                        fw.mesh.material.dispose();
+                        fireworks3D.splice(i, 1);
+
+                        const flashLight = new THREE.PointLight(fw.colorHex, 3.2, 46);
+                        flashLight.position.set(bx, by, bz);
+                        scene.add(flashLight);
+                        fireworks3D.push({ phase: "flash", light: flashLight, life: 14, maxLife: 14 });
+
+                        const palette = [fw.colorHex, 0xfacc15, 0xf43f5e, 0x38bdf8, 0xffffff];
+                        for (let s = 0; s < 32; s++) {
+                            const theta = Math.random() * Math.PI * 2;
+                            const phi = Math.acos(2 * Math.random() - 1);
+                            const speed = 0.16 + Math.random() * 0.26;
+                            const sc = palette[s % palette.length];
+                            const sMat = new THREE.MeshBasicMaterial({ color: sc, transparent: true, opacity: 1 });
+                            const sMesh = new THREE.Mesh(sharedFireworkGeo, sMat);
+                            const bScale = 0.34 + Math.random() * 0.22;
+                            sMesh.scale.set(bScale, bScale, bScale);
+                            sMesh.position.set(bx, by, bz);
+                            scene.add(sMesh);
+                            fireworks3D.push({
+                                phase: "spark",
+                                mesh: sMesh,
+                                vx: Math.sin(phi) * Math.cos(theta) * speed,
+                                vy: Math.cos(phi) * speed,
+                                vz: Math.sin(phi) * Math.sin(theta) * speed,
+                                life: 42 + Math.floor(Math.random() * 20),
+                                maxLife: 62,
+                                baseScale: bScale
+                            });
+                        }
+                    }
+                } else if (fw.phase === "spark") {
+                    fw.life--;
+                    fw.mesh.position.x += fw.vx;
+                    fw.mesh.position.y += fw.vy;
+                    fw.mesh.position.z += fw.vz;
+                    fw.vx *= 0.975;
+                    fw.vy = fw.vy * 0.975 - 0.008;
+                    fw.vz *= 0.975;
+                    const ratio = Math.max(0.01, fw.life / fw.maxLife);
+                    const sc = fw.baseScale * ratio;
+                    fw.mesh.scale.set(sc, sc, sc);
+                    fw.mesh.material.opacity = ratio;
+                    if (fw.life <= 0) {
+                        scene.remove(fw.mesh);
+                        fw.mesh.material.dispose();
+                        fireworks3D.splice(i, 1);
+                    }
+                } else if (fw.phase === "flash") {
+                    fw.life--;
+                    fw.light.intensity = 3.2 * (fw.life / fw.maxLife);
+                    if (fw.life <= 0) {
+                        scene.remove(fw.light);
+                        fireworks3D.splice(i, 1);
+                    }
                 }
-                posAttr.needsUpdate = true;
             }
 
             const hitNPC = pointerState.isDown ? null : pickNPCUnderPointer();
