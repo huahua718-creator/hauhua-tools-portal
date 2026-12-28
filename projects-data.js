@@ -230,6 +230,35 @@
                 }
             },
             {
+                id: "ai-grading",
+                title: "AI 批改助手",
+                category: "teacher",
+                accessType: "instant",
+                scenarios: ["exam"],
+                roleName: "申論批改與語音批註師",
+                description: "申論題、手寫作業批改到半夜？BYOK 自備金鑰進行 AI 規準批改、手機無線語音批註與示範重寫，結果直接回存教師成績系統！",
+                highlights: [
+                    "公開 Demo 免金鑰預覽：內建範例作答（範例姓名，非真實學生）即可體驗完整 Rubric 規準評分、改善建議與示範重寫",
+                    "BYOK 隱私優先架構：無自有後端集中存學生資料，教師自備 Gemini API Key 與成績試算表，支援申論文字與手寫照片 OCR",
+                    "與成績系統雙向整合：與 OMR、MakerFlow 同一條回存路徑，並提供 Google Docs 側邊欄與手機無線語音批註遙控端"
+                ],
+                tags: ["AI批改", "申論批改", "語音批註", "串接成績系統"],
+                demoUrl: "https://grading.huabamagic.com",
+                githubUrl: "https://github.com/huahua718-creator/GAS_AI_Grading_System",
+                addedAt: "2026-12-28",
+                isNew: true,
+                updatedAt: "Vercel 獨立網頁版 (BYOK)",
+                appearance: {
+                    outfitStyle: "vest",
+                    outfitColor: "#7c3aed",
+                    hairStyle: "short",
+                    hairColor: "#1e293b",
+                    accessory: "glasses",
+                    handProp: "clipboard",
+                    defaultEmote: "📝"
+                }
+            },
+            {
                 id: "makerflow",
                 title: "MakerFlow 自評互評",
                 category: "teacher",
