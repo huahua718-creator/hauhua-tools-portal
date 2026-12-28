@@ -55,12 +55,13 @@
           "name": "華爸的數位工具主力教學與班務系統",
           "itemListElement": [
             { "@type": "ListItem", "position": 1, "name": "OMR 答案卡讀卡系統｜手機掃描自動計分、試題分析", "url": "https://omr.huabamagic.com" },
-            { "@type": "ListItem", "position": 2, "name": "大屏班務系統｜座位表、聯絡簿、缺交管理一屏搞定", "url": "https://screen.huabamagic.com" },
-            { "@type": "ListItem", "position": 3, "name": "會議簽到系統｜GPS＋QRcode 自動簽到，免傳紙本", "url": "https://huahua718-creator.github.io/liff-checkin/" },
-            { "@type": "ListItem", "position": 4, "name": "成績管理系統｜AI 拍照辨識成績單、自動分析", "url": "https://docs.google.com/spreadsheets/d/16_KGgfodr-71fZh-7vTFMxSBjzzgZv7sn8-QJ2l1lwE/edit?usp=drivesdk" },
-            { "@type": "ListItem", "position": 5, "name": "光學模擬動畫｜凸透鏡凹透鏡成像、折射反射互動實驗", "url": "https://lab.huabamagic.com" },
-            { "@type": "ListItem", "position": 6, "name": "水波槽模擬動畫｜干涉、繞射、波動現象互動實驗", "url": "https://lab.huabamagic.com" },
-            { "@type": "ListItem", "position": 7, "name": "校園快速報名表單｜AI 建表、分班統計、收據列印", "url": "https://docs.google.com/spreadsheets/d/1vlzrULmbT8QX8wLcdEp2D6s8C3zoTdTqT4jir5-LVAo/copy" }
+            { "@type": "ListItem", "position": 2, "name": "MakerFlow 自評互評｜分組評分、QR 掃碼互評、串接成績系統", "url": "https://makerflow.huabamagic.com" },
+            { "@type": "ListItem", "position": 3, "name": "大屏班務系統｜座位表、聯絡簿、缺交管理一屏搞定", "url": "https://screen.huabamagic.com" },
+            { "@type": "ListItem", "position": 4, "name": "會議簽到系統｜GPS＋QRcode 自動簽到，免傳紙本", "url": "https://huahua718-creator.github.io/liff-checkin/" },
+            { "@type": "ListItem", "position": 5, "name": "成績管理系統｜AI 拍照辨識成績單、自動分析", "url": "https://docs.google.com/spreadsheets/d/16_KGgfodr-71fZh-7vTFMxSBjzzgZv7sn8-QJ2l1lwE/edit?usp=drivesdk" },
+            { "@type": "ListItem", "position": 6, "name": "光學模擬動畫｜凸透鏡凹透鏡成像、折射反射互動實驗", "url": "https://lab.huabamagic.com" },
+            { "@type": "ListItem", "position": 7, "name": "水波槽模擬動畫｜干涉、繞射、波動現象互動實驗", "url": "https://lab.huabamagic.com" },
+            { "@type": "ListItem", "position": 8, "name": "校園快速報名表單｜AI 建表、分班統計、收據列印", "url": "https://docs.google.com/spreadsheets/d/1vlzrULmbT8QX8wLcdEp2D6s8C3zoTdTqT4jir5-LVAo/copy" }
           ]
         }
       ]
@@ -621,6 +622,16 @@
                     </div>
                     <a href="https://omr.huabamagic.com" target="_blank" rel="noopener noreferrer" onclick="trackPortalToolClick('omr-scanner')"
                         class="pixel-btn bg-amber-400 hover:bg-amber-300 text-slate-900 px-2.5 py-1 text-xs font-black text-center">立即開啟答案卡讀卡 →</a>
+                </article>
+                <article class="bg-teal-50 border-2 border-slate-900 p-3 flex flex-col justify-between gap-2">
+                    <div class="space-y-1">
+                        <span class="inline-block text-[10px] font-black px-1.5 py-0.5 bg-emerald-100 text-emerald-900 border border-emerald-700">✅ 免登入・BYOK</span>
+                        <h3 class="font-black text-sm text-slate-900 leading-snug">🛠️ MakerFlow 自評互評｜分組評分、QR 掃碼互評</h3>
+                        <p class="text-slate-700 leading-relaxed">多元選修與創客課程專用！整合期初分組、大屏即時加分、QR 掃碼同儕互評防灌票、組內貢獻係數防搭便車與教師規準評分，評分資料回存教師自己的成績系統。</p>
+                        <p class="text-[11px] font-bold text-teal-800">適合對象：多元選修、科技創客、專題探究與實作課程教師</p>
+                    </div>
+                    <a href="https://makerflow.huabamagic.com" target="_blank" rel="noopener noreferrer" onclick="trackPortalToolClick('makerflow')"
+                        class="pixel-btn bg-teal-300 hover:bg-teal-200 text-slate-900 px-2.5 py-1 text-xs font-black text-center">立即開啟自評互評 →</a>
                 </article>
                 <article class="bg-rose-50 border-2 border-slate-900 p-3 flex flex-col justify-between gap-2">
                     <div class="space-y-1">
@@ -1631,6 +1642,7 @@
         ];
         const DEFAULT_LIKES = {
             "Scoring-system": 18,
+            "makerflow": 8,
             "screenclassmanagement": 15,
             "physics-portal": 12,
             "screen-remote": 10,

@@ -202,34 +202,6 @@
             },
             // ================= 🏫 教師工具 (teacher) =================
             {
-                id: "Scoring-system",
-                title: "成績管理系統",
-                category: "teacher",
-                accessType: "sheet",
-                scenarios: ["exam"],
-                roleName: "成績 AI 分析導師",
-                description: "考完試手動登分算五標熬夜到半夜？拍照 AI 辨識手寫成績單，自動產出雷達圖與家長查詢端！",
-                highlights: [
-                    "手寫成績單照片 AI 自動辨識座號與分數，自動分流導師總表與科任分頁，省下 90% 登打時間",
-                    "自動計算母群五標常模、個人雷達圖、歷史趨勢圖與四色退步預警",
-                    "內建家長與學生安全查詢網頁端（支援雲端背景校徽與密碼錯誤鎖定防護）"
-                ],
-                tags: ["Gemini視覺AI", "成績五標雷達圖", "Google試算表"],
-                demoUrl: "https://github.com/huahua718-creator/Scoring-system",
-                githubUrl: "https://github.com/huahua718-creator/Scoring-system",
-                addedAt: "2026-11-16",
-                updatedAt: "GitHub 開源專案",
-                appearance: {
-                    outfitStyle: "vest",
-                    outfitColor: "#f43f5e",
-                    hairStyle: "short",
-                    hairColor: "#1e293b",
-                    accessory: "glasses",
-                    handProp: "clipboard",
-                    defaultEmote: "📊"
-                }
-            },
-            {
                 id: "omr-scanner",
                 title: "OMR 答案卡讀卡系統",
                 category: "teacher",
@@ -255,6 +227,63 @@
                     accessory: "headset",
                     handProp: "phone",
                     defaultEmote: "⚡"
+                }
+            },
+            {
+                id: "makerflow",
+                title: "MakerFlow 自評互評",
+                category: "teacher",
+                accessType: "instant",
+                scenarios: ["exam", "class"],
+                roleName: "分組與自評互評評量師",
+                description: "多元選修分組評分、創客市集互評難統合？手機掃碼自評互評、組內貢獻係數防搭便車，評分直接回存教師成績系統！",
+                highlights: [
+                    "與成績系統 TeacherHub 雙向串接：自動帶入 ?scoreApi= 匯入班級名冊分組，期末可選單欄整合總分或分項多欄寫回試算表",
+                    "防灌票與防搭便車：掃碼評分選取名單自動鎖定自評／互評並採 Upsert 覆蓋更新；組內分工互評自動換算建議貢獻係數（0.60–1.20）",
+                    "BYOK 隱私架構＋三方雷達圖：支援教師規準評分、自評／互評／教師疊圖雷達圖與 A4 學習歷程列印，資料僅存教師個人試算表"
+                ],
+                tags: ["自評互評", "分組評分", "組內貢獻係數", "串接成績系統"],
+                demoUrl: "https://makerflow.huabamagic.com",
+                githubUrl: "https://github.com/huahua718-creator/MakerFlow",
+                addedAt: "2026-12-28",
+                isNew: true,
+                updatedAt: "Vercel 獨立網頁版 (BYOK)",
+                appearance: {
+                    outfitStyle: "vest",
+                    outfitColor: "#0d9488",
+                    hairStyle: "spiky",
+                    hairColor: "#1e293b",
+                    accessory: "glasses",
+                    handProp: "clipboard",
+                    defaultEmote: "🛠️"
+                }
+            },
+            {
+                id: "Scoring-system",
+                title: "成績管理系統",
+                category: "teacher",
+                accessType: "sheet",
+                scenarios: ["exam"],
+                roleName: "成績 AI 分析導師",
+                description: "考完試手動登分算五標熬夜到半夜？拍照 AI 辨識手寫成績單，自動產出雷達圖與家長查詢端！",
+                highlights: [
+                    "手寫成績單照片 AI 自動辨識座號與分數，自動分流導師總表與科任分頁，省下 90% 登打時間",
+                    "自動計算母群五標常模、個人雷達圖、歷史趨勢圖與四色退步預警",
+                    "內建家長與學生安全查詢網頁端（支援雲端背景校徽與密碼錯誤鎖定防護）"
+                ],
+                tags: ["Gemini視覺AI", "成績五標雷達圖", "Google試算表"],
+                demoUrl: "https://github.com/huahua718-creator/Scoring-system",
+                githubUrl: "https://github.com/huahua718-creator/Scoring-system",
+                addedAt: "2026-11-16",
+                updatedAt: "GitHub 開源專案",
+                appearance: {
+                    outfitStyle: "vest",
+                    outfitColor: "#f43f5e",
+                    hairStyle: "short",
+                    hairColor: "#1e293b",
+                    accessory: "glasses",
+                    handProp: "clipboard",
+                    defaultEmote: "📊"
                 }
             },
             {
@@ -461,6 +490,14 @@
 
         // 校園最近更新日誌（結合新功能里程碑與新進駐專案）
         const CAMPUS_UPDATES = [
+            {
+                date: "2026-12-28",
+                tag: "新夥伴進駐",
+                badgeClass: "bg-teal-300 text-slate-900",
+                title: "新夥伴「MakerFlow 自評互評」獨立工具上線",
+                detail: "支援多元選修與創客課程分組評分、QR 掃碼同儕互評防灌票、組內分工貢獻係數防搭便車、教師規準評分與三方雷達圖，並可由成績系統 TeacherHub 一鍵串接雙向同步！",
+                projectId: "makerflow"
+            },
             {
                 date: "2026-12-15",
                 tag: "新夥伴進駐",
