@@ -290,3 +290,102 @@ test("Step 2: Teaching scenario filters and access badges work across all projec
     const eventIds = PortalCore.filterProjectsByScenario(CUSTOM_PROJECTS, "event").map(p => p.id);
     assert.ok(eventIds.includes("liff-checkin") && eventIds.includes("GAS_Quick_Form"));
 });
+
+test("HD-2D PixelSprites: all projects have unique profiles, short labels (<=6 chars, no ellipsis), and 4-dir math works", () => {
+    const PixelSprites = require("../pixel-sprites.js");
+    const createData = require("../projects-data.js");
+    const { CUSTOM_PROJECTS } = createData({});
+
+    CUSTOM_PROJECTS.forEach(p => {
+        assert.ok(PixelSprites.SPRITE_PROFILES[p.id], `${p.id} must have a dedicated SPRITE_PROFILES entry`);
+        const shortLabel = PixelSprites.getShortLabel(p);
+        assert.ok(shortLabel.length >= 2 && shortLabel.length <= 6, `${p.id} shortLabel "${shortLabel}" must be 2..6 chars`);
+        assert.ok(!shortLabel.includes("…") && !shortLabel.includes("..."), `${p.id} shortLabel must not truncate with ellipsis`);
+    });
+
+    // Direction math relative to camera at yaw=0 (+Z looking toward -Z)
+    assert.equal(PixelSprites.computeSpriteDirection(0, 0), "south");
+    assert.equal(PixelSprites.computeSpriteDirection(Math.PI, 0), "north");
+    assert.equal(PixelSprites.computeSpriteDirection(Math.PI / 2, 0), "east");
+    assert.equal(PixelSprites.computeSpriteDirection(-Math.PI / 2, 0), "west");
+
+    const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+    assert.ok(html.includes('./pixel-sprites.js'), "index.html must load ./pixel-sprites.js");
+    assert.ok(html.includes("THREE.NearestFilter"), "index.html must use THREE.NearestFilter for crisp pixel sprites");
+    assert.ok(!html.includes("竹林中學"), "public index.html must not contain school name");
+    assert.ok(fs.existsSync(path.join(__dirname, "..", "sprites", "manifest.json")), "sprites/manifest.json must exist");
+    assert.equal(PixelSprites.FRAME_W, 64);
+    assert.equal(PixelSprites.FRAME_H, 72);
+    assert.equal(PixelSprites.COLS, 5);
+    CUSTOM_PROJECTS.forEach(p => {
+        const prof = PixelSprites.SPRITE_PROFILES[p.id];
+        assert.ok(prof.expression, `${p.id} must define facial expression`);
+        assert.ok(prof.behaviorType, `${p.id} must define behaviorType`);
+        assert.ok(Array.isArray(prof.workBubbles) && prof.workBubbles.length >= 2, `${p.id} must define workBubbles`);
+        assert.ok(Array.isArray(prof.findClues) && prof.findClues.length >= 2, `${p.id} must define findClues`);
+    });
+});
+
+test("PixelTextures and HD-2D 8-direction JRPG assets (mini-games removed) are valid", () => {
+    const PixelTextures = require("../pixel-textures.js");
+    const PixelSprites = require("../pixel-sprites.js");
+    const createData = require("../projects-data.js");
+    const { CUSTOM_PROJECTS } = createData({});
+    const root = path.join(__dirname, "..");
+
+    // Mini-games must be completely removed
+    assert.equal(fs.existsSync(path.join(root, "campus-games.js")), false, "campus-games.js must be deleted");
+    const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    assert.ok(!html.includes("./campus-games.js"), "index.html must not load campus-games.js");
+    assert.ok(!html.includes("openMiniGameMenu"), "index.html must not include mini-game menu button");
+    assert.ok(!html.includes("miniGameHud"), "index.html must not include miniGameHud");
+    assert.ok(!html.includes("peek-rush"), "index.html must not include peek-rush");
+
+    // XiaoMu official steward character must exist in data & sprite profiles
+    const xiaomu = CUSTOM_PROJECTS.find(p => p.id === "xiaomu-steward");
+    assert.ok(xiaomu, "xiaomu-steward must be registered in projects-data.js");
+    assert.equal(xiaomu.isMascot, true);
+    assert.ok(PixelSprites.SPRITE_PROFILES["xiaomu-steward"], "xiaomu-steward must have SPRITE_PROFILES entry");
+    assert.ok(!/手機/.test(xiaomu.description), "XiaoMu description must not mention holding a phone");
+
+    // HD-2D textures exist
+    ["grass", "redBrick", "labTile", "magicCarpet", "woodFloor", "officeTile", "chalkboard", "smartScreen", "curtain", "windowDay", "windowNight", "bookshelf", "pottedPlant", "blueShingle", "clockStone", "cobbleCircle", "woodTrim", "waterFountain", "pixelTreeSprite", "lampHalo"].forEach(k => {
+        assert.ok(PixelTextures.TEXTURE_KEYS.includes(k), `PixelTextures must include ${k}`);
+    });
+    assert.ok(!PixelTextures.TEXTURE_KEYS.includes("hideBox"), "hideBox mini-game texture should be removed");
+
+    // True 8-direction math verification (facingYaw relative to camera yaw)
+    assert.equal(PixelSprites.computeSpriteDirection8(0, 0), "S");
+    assert.equal(PixelSprites.computeSpriteDirection8(Math.PI / 4, 0), "SE");
+    assert.equal(PixelSprites.computeSpriteDirection8(Math.PI / 2, 0), "E");
+    assert.equal(PixelSprites.computeSpriteDirection8((3 * Math.PI) / 4, 0), "NE");
+    assert.equal(PixelSprites.computeSpriteDirection8(Math.PI, 0), "N");
+    assert.equal(PixelSprites.computeSpriteDirection8(-Math.PI / 2, 0), "W");
+    assert.equal(PixelSprites.computeSpriteDirection8(-Math.PI / 4, 0), "SW");
+    // Camera orbits behind a South-facing character -> shows Back (N)
+    assert.equal(PixelSprites.computeSpriteDirection8(0, Math.PI), "N");
+    // Camera orbits to the right side (+PI/2) of a South-facing character -> shows West profile (W)
+    assert.equal(PixelSprites.computeSpriteDirection8(0, Math.PI / 2), "W");
+
+    // Manifest v2 & ALL 19/19 characters have 8-dir atlases AND portraits on disk
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, "sprites", "manifest.json"), "utf8"));
+    assert.equal(manifest.version, 2);
+    assert.equal(Object.keys(manifest.sprites).length, CUSTOM_PROJECTS.length, "manifest must cover all 19 characters");
+    CUSTOM_PROJECTS.forEach(p => {
+        const entry = manifest.sprites[p.id];
+        assert.ok(entry, `manifest must include ${p.id}`);
+        assert.equal(entry.mode, "8dir", `${p.id} must use 8dir mode`);
+        assert.equal(entry.cols, 8, `${p.id} must have 8 cols`);
+        assert.ok(fs.existsSync(path.join(root, "sprites", entry.atlas)), `atlas missing: ${entry.atlas}`);
+        assert.ok(entry.portrait && fs.existsSync(path.join(root, "sprites", entry.portrait)), `portrait missing: ${entry.portrait}`);
+    });
+
+    assert.ok(html.includes("./pixel-textures.js"));
+    assert.ok(html.includes("jrpgDialogueBox"));
+    assert.ok(html.includes("buildHd2dCentralFountain"));
+    assert.ok(html.includes("computeSpriteDirection8"));
+    assert.ok(html.includes("coffeeMachine"));
+    assert.ok(html.includes("classroomScreen"));
+    assert.ok(html.includes("stageSpotlight"));
+    assert.ok(html.includes("checkinKiosk"));
+});

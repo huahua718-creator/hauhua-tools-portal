@@ -83,6 +83,8 @@
     <!-- 入口網安全消毒、按讚/許願狀態機與訪客隱私核心模組 -->
     <script src="./portal-core.js"></script>
     <script src="./projects-data.js"></script>
+    <script src="./pixel-sprites.js"></script>
+    <script src="./pixel-textures.js"></script>
     <style>
         :root {
             --pixel-border: #1e293b;
@@ -427,10 +429,10 @@
                     <span>🔔</span>
                     <span id="bellModeBtnText" class="hidden sm:inline">上下課鐘</span>
                 </button>
-                <button onclick="cycleDayNightMode()" id="dayNightBtn" title="切換校園日夜光影模式（白天 → 黃昏 → 夜間星空）"
-                    class="pixel-btn bg-sky-300 hover:bg-sky-200 text-slate-900 px-2.5 py-1 text-xs font-bold flex items-center gap-1">
-                    <span id="dayNightIcon">☀️</span>
-                    <span id="dayNightText" class="hidden sm:inline">白天</span>
+                <button onclick="cycleDayNightMode()" id="dayNightBtn" title="切換校園光影模式：☀️ 陽光晴日 ↔ 🌙 紫金暮色點燈"
+                    class="pixel-btn bg-indigo-900 hover:bg-indigo-800 text-amber-200 px-2.5 py-1 text-xs font-bold flex items-center gap-1">
+                    <span id="dayNightIcon">🌙</span>
+                    <span id="dayNightText" class="hidden sm:inline">紫金暮色</span>
                 </button>
                 <button onclick="rollCallLineUp()" id="rollCallBtn" title="讓所有小人回到各自領域排排站！"
                     class="pixel-btn bg-purple-500 hover:bg-purple-400 text-white px-2.5 py-1 text-xs font-bold flex items-center gap-1">
@@ -441,6 +443,41 @@
         </div>
         <main id="campusSection" class="w-full h-[68vh] min-h-[420px] max-h-[760px] relative overflow-hidden bg-slate-900 border-4 border-slate-950 shadow-2xl">
             <canvas id="campusCanvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+            <!-- 🔮 JRPG 紫金雕花底部立繪對話框（點擊校園角色觸發） -->
+            <div id="jrpgDialogueBox" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 w-[95%] max-w-3xl pointer-events-auto" role="dialog" aria-label="角色對話框">
+                <div class="relative bg-[#121833]/95 border-2 border-[#d4a84f] shadow-[0_8px_28px_rgba(6,8,20,0.85),inset_0_0_0_2px_rgba(250,204,21,0.28)] px-3 py-2.5 md:px-4 md:py-3 rounded-sm">
+                    <div class="flex items-start gap-3 md:gap-4">
+                        <div class="relative shrink-0 w-[84px] h-[84px] md:w-[104px] md:h-[104px] bg-[#1a2744] border-2 border-[#d4a84f] shadow-[inset_0_0_12px_rgba(212,168,79,0.25)] overflow-hidden flex items-center justify-center">
+                            <img id="jrpgPortraitImg" src="" alt="" class="w-full h-full object-cover hidden" style="image-rendering: pixelated;" />
+                            <canvas id="jrpgPortraitCanvas" width="96" height="96" class="w-full h-full hidden" style="image-rendering: pixelated;"></canvas>
+                        </div>
+                        <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                                    <span id="jrpgSpeakerName" class="text-sm md:text-base font-black text-amber-200 tracking-wide truncate">華爸校長</span>
+                                    <span id="jrpgSpeakerBadge" class="text-[10px] md:text-[11px] font-bold px-1.5 py-0.5 bg-indigo-900/90 text-sky-200 border border-[#d4a84f]/60 whitespace-nowrap">校長</span>
+                                </div>
+                                <button type="button" onclick="closeJrpgDialogue()" aria-label="關閉對話框" class="shrink-0 px-2 py-0.5 text-xs font-black text-amber-200 hover:text-slate-900 hover:bg-amber-300 border border-[#d4a84f]/70 transition">✕</button>
+                            </div>
+                            <p id="jrpgDialogueText" class="text-xs md:text-sm text-slate-100 leading-relaxed min-h-[2.6em] max-h-[4.6em] overflow-y-auto"></p>
+                            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                <a id="jrpgPrimaryBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 text-[11px] md:text-xs font-black bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-200 shadow-sm inline-flex items-center gap-1">
+                                    <span>🚀 開啟工具</span>
+                                </a>
+                                <button type="button" id="jrpgDetailBtn" onclick="openJrpgCurrentDetail()" class="px-2.5 py-1 text-[11px] md:text-xs font-bold bg-indigo-800/90 hover:bg-indigo-700 text-amber-100 border border-[#d4a84f]/70 inline-flex items-center gap-1">
+                                    <span>📖 詳細介紹</span>
+                                </button>
+                                <button type="button" id="jrpgLikeBtn" onclick="likeJrpgCurrentProject()" class="px-2.5 py-1 text-[11px] md:text-xs font-bold bg-rose-900/80 hover:bg-rose-700 text-rose-100 border border-rose-400/60 inline-flex items-center gap-1">
+                                    <span id="jrpgLikeIcon">❤️</span>
+                                    <span>實用推推</span>
+                                    <span id="jrpgLikeCount" class="font-mono">0</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <!-- 滑鼠懸停 3D 彩蛋道具時的提示標籤 -->
             <div id="propTooltip" class="absolute z-20 pointer-events-none hidden" style="transform: translate(-50%, -135%);">
@@ -570,7 +607,7 @@
             <div id="syncStatusBanner"
                 class="pixel-box-dark px-3 py-1.5 text-xs flex flex-wrap items-center gap-2 pointer-events-auto">
                 <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                <span id="syncText">已載入 14 大精選專案 ＋ 華爸校長</span>
+                <span id="syncText">已載入 14+ 免費工具 ＋ 華爸＆小Mu</span>
                 <span id="onlineVisitorsBadge"
                     class="hidden px-2 py-0.5 bg-amber-400 text-slate-900 border border-slate-900 font-black text-[11px]">👥
                     0 位同逛校園中</span>
@@ -1599,7 +1636,7 @@
                 name: "🧪 科學實驗室｜物理與模擬",
                 subtitle: "Science Lab (Physics & Sim)",
                 badgeClass: "bg-sky-300 text-slate-900",
-                floorHex: 0xe0f2fe,
+                floorHex: 0xcbe0ee,
                 accentHex: 0x0284c7,
                 bounds: { minX: -40, maxX: -4, minZ: -24, maxZ: 6 }
             },
@@ -1608,7 +1645,7 @@
                 name: "🎩 互動工具｜魔術社團",
                 subtitle: "Magic Club (Interactive & LIFF)",
                 badgeClass: "bg-purple-300 text-slate-900",
-                floorHex: 0xf3e8ff,
+                floorHex: 0xddd4eb,
                 accentHex: 0x7e22ce,
                 bounds: { minX: 4, maxX: 40, minZ: -24, maxZ: 6 }
             },
@@ -1617,7 +1654,7 @@
                 name: "🏫 教師工具｜智慧教室",
                 subtitle: "Smart Classroom (Teaching Tools)",
                 badgeClass: "bg-rose-300 text-slate-900",
-                floorHex: 0xffe4e6,
+                floorHex: 0xebd5da,
                 accentHex: 0xe11d48,
                 bounds: { minX: -40, maxX: -4, minZ: 10, maxZ: 34 }
             },
@@ -1626,7 +1663,7 @@
                 name: "🗂️ 行政工具｜教師辦公室",
                 subtitle: "Faculty Office (OA & Admin)",
                 badgeClass: "bg-emerald-300 text-slate-900",
-                floorHex: 0xd1fae5,
+                floorHex: 0xc9e2d8,
                 accentHex: 0x059669,
                 bounds: { minX: 4, maxX: 40, minZ: 10, maxZ: 34 }
             }
@@ -2191,20 +2228,20 @@
             xmasOrnaments: []
         };
 
-        // 軌道相機狀態（支援滑鼠拖曳旋轉、滾輪縮放、平滑聚焦）
+        // 軌道相機狀態（支援滑鼠拖曳旋轉、滾輪縮放、平滑聚焦；完整框住深藍瓦片斜屋頂、鐘樓尖頂與中央噴泉）
         const camOrbit = {
             theta: 0.0,
-            phi: 0.88,
-            radius: 78,
+            phi: 1.04,
+            radius: 82,
             targetX: 0,
-            targetY: 2,
-            targetZ: 2,
+            targetY: 7.5,
+            targetZ: -3.0,
             goalTheta: 0.0,
-            goalPhi: 0.88,
-            goalRadius: 78,
+            goalPhi: 1.04,
+            goalRadius: 82,
             goalTargetX: 0,
-            goalTargetY: 2,
-            goalTargetZ: 2
+            goalTargetY: 7.5,
+            goalTargetZ: -3.0
         };
 
         const pointerState = {
@@ -2270,45 +2307,95 @@
             return mesh;
         }
 
-        // 建立漂浮在角色頭上的像素名牌與表情氣泡 Sprite
-        function createLabelSprite(title, emote, isPrincipal) {
+        // 建立漂浮在角色頭上的像素短名牌（圖示 + 4~6 字不截字 + 分區色條）
+        function createLabelSprite(title, emote, isPrincipal, zoneAccentHex) {
             const c = document.createElement("canvas");
-            c.width = 320;
-            c.height = 96;
+            c.width = 288;
+            c.height = 76;
             const ctx = c.getContext("2d");
 
-            // 表情氣泡圓角方塊
-            ctx.fillStyle = isPrincipal ? "#fef08a" : "#ffffff";
-            ctx.strokeStyle = "#0f172a";
-            ctx.lineWidth = 6;
-            ctx.fillRect(10, 32, 300, 52);
-            ctx.strokeRect(10, 32, 300, 52);
+            const accentColor = isPrincipal
+                ? "#f59e0b"
+                : ("#" + (typeof zoneAccentHex === "number" ? zoneAccentHex : 0x38bdf8).toString(16).padStart(6, "0"));
+            const displayText = String(title || "工具").replace(/…$/, "");
 
-            // 名稱文字
+            // 外框與底色
+            ctx.fillStyle = isPrincipal ? "#fef08a" : "#ffffff";
+            ctx.strokeStyle = "#1a1224";
+            ctx.lineWidth = 6;
+            ctx.fillRect(10, 12, 268, 52);
+            ctx.strokeRect(10, 12, 268, 52);
+
+            // 左側分區色塊條
+            ctx.fillStyle = accentColor;
+            ctx.fillRect(13, 15, 16, 46);
+
+            // 自動微調字級避免截字
             ctx.fillStyle = "#0f172a";
-            ctx.font = "bold 24px 'Noto Sans TC', sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            const shortName = title.length > 11 ? title.slice(0, 10) + "…" : title;
-            ctx.fillText(`${emote || "💡"} ${shortName}`, 160, 58);
+            const labelStr = `${emote || "✨"} ${displayText}`;
+            let fontSize = 27;
+            while (fontSize > 19) {
+                ctx.font = `900 ${fontSize}px 'Noto Sans TC', sans-serif`;
+                if (ctx.measureText(labelStr).width <= 232) break;
+                fontSize -= 2;
+            }
+            ctx.font = `900 ${fontSize}px 'Noto Sans TC', sans-serif`;
+            ctx.fillText(labelStr, 152, 39);
 
             const tex = new THREE.CanvasTexture(c);
+            tex.minFilter = THREE.LinearFilter;
             const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
             const sprite = new THREE.Sprite(mat);
-            sprite.scale.set(6.2, 1.85, 1);
-            sprite.position.set(0, 5.4, 0);
+            sprite.scale.set(isPrincipal ? 5.6 : 4.9, isPrincipal ? 1.48 : 1.29, 1);
+            sprite.position.set(0, isPrincipal ? 8.1 : 7.05, 0);
             sprite.renderOrder = 10;
+            sprite.userData.baseScaleX = isPrincipal ? 5.6 : 4.9;
+            sprite.userData.baseScaleY = isPrincipal ? 1.48 : 1.29;
             return sprite;
         }
 
-        // 建立立體體素樹
+        // 建立立體體素樹（套用層次像素樹葉與木紋樹幹貼圖）
         function buildVoxelTree(x, z, scale = 1) {
             const tree = new THREE.Group();
             tree.position.set(x, 0, z);
-            tree.add(makeBox(1.4 * scale, 4.0 * scale, 1.4 * scale, 0x78350f, 0, 2.0 * scale, 0));
-            tree.add(makeBox(4.8 * scale, 2.8 * scale, 4.8 * scale, 0x15803d, 0, 4.8 * scale, 0));
-            tree.add(makeBox(3.4 * scale, 2.2 * scale, 3.4 * scale, 0x22c55e, 0, 7.0 * scale, 0));
+            const trunkMat = PixelTextures.createPixelMaterial(THREE, "woodDesk", 1, 2).material;
+            const leafMat = PixelTextures.createPixelMaterial(THREE, "treeLeaves", 2, 2).material;
+            const trunk = new THREE.Mesh(new THREE.BoxGeometry(1.4 * scale, 4.0 * scale, 1.4 * scale), trunkMat);
+            trunk.position.set(0, 2.0 * scale, 0);
+            trunk.castShadow = true;
+            const crown1 = new THREE.Mesh(new THREE.BoxGeometry(4.8 * scale, 2.8 * scale, 4.8 * scale), leafMat);
+            crown1.position.set(0, 4.8 * scale, 0);
+            crown1.castShadow = true;
+            const crown2 = new THREE.Mesh(new THREE.BoxGeometry(3.4 * scale, 2.2 * scale, 3.4 * scale), leafMat);
+            crown2.position.set(0, 7.0 * scale, 0);
+            crown2.castShadow = true;
+            tree.add(trunk, crown1, crown2);
             return tree;
+        }
+
+        // 建立紅陶盆栽像素裝飾
+        function buildPottedPlant(x, z) {
+            const p = new THREE.Group();
+            p.position.set(x, 0.45, z);
+            const potMat = PixelTextures.createPixelMaterial(THREE, "pottedPlant", 1, 1).material;
+            const leafMat = PixelTextures.createPixelMaterial(THREE, "treeLeaves", 1, 1).material;
+            const pot = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.3, 1.4), potMat);
+            pot.position.set(0, 0.65, 0);
+            const bush = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.5, 1.9), leafMat);
+            bush.position.set(0, 1.85, 0);
+            p.add(pot, bush);
+            return p;
+        }
+
+        // 建立彩色像素書櫃裝飾
+        function buildPixelBookshelf(x, z) {
+            const shelfMat = PixelTextures.createPixelMaterial(THREE, "bookshelf", 1, 1).material;
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(4.2, 4.2, 1.2), shelfMat);
+            mesh.position.set(x, 2.35, z);
+            mesh.castShadow = true;
+            return mesh;
         }
 
         // 將 3D 物件標記為可點擊互動彩蛋道具
@@ -2415,6 +2502,7 @@
             buildFourZonePavilions();
             buildWishBulletinBoard();
             buildNightEnvironmentProps();
+            buildHd2dCentralFountain();
             if (NEW_YEAR_THEME) {
                 buildNewYearCampusDecorations();
                 const xb = document.getElementById("christmasHudBadge");
@@ -2445,54 +2533,218 @@
             scene.add(visitorGroup);
 
             setupCanvasInteractions(canvas);
-            if (NEW_YEAR_THEME) {
-                applyDayNightMode("night", true);
+            let savedTimeMode = "twilight";
+            try {
+                const raw = window.localStorage.getItem("huaba_campus_time_mode");
+                if (raw === "day" || raw === "twilight") savedTimeMode = raw;
+            } catch (_e) { }
+            applyDayNightMode(savedTimeMode, true);
+        }
+
+        // HD-2D 2.5D 雙十字交叉像素大樹（取代積木方塊樹，層次更豐富）
+        function buildHd2dPixelTree(tx, tz, sc) {
+            const g = new THREE.Group();
+            g.position.set(tx, 0, tz);
+            if (!window._sharedHd2dTreeMat) {
+                const canvas = PixelTextures.generateTextureCanvas("pixelTreeSprite");
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.magFilter = THREE.NearestFilter;
+                tex.minFilter = THREE.NearestFilter;
+                tex.generateMipmaps = false;
+                window._sharedHd2dTreeMat = new THREE.MeshLambertMaterial({
+                    map: tex,
+                    transparent: true,
+                    alphaTest: 0.45,
+                    side: THREE.DoubleSide
+                });
             }
+            const h = 11.2 * sc;
+            const w = 9.6 * sc;
+            const geo = new THREE.PlaneGeometry(w, h);
+            const p1 = new THREE.Mesh(geo, window._sharedHd2dTreeMat);
+            p1.position.y = h / 2 - 0.1;
+            const p2 = new THREE.Mesh(geo, window._sharedHd2dTreeMat);
+            p2.position.y = h / 2 - 0.1;
+            p2.rotation.y = Math.PI / 2;
+            const shadow = new THREE.Mesh(
+                new THREE.CircleGeometry(3.2 * sc, 16),
+                new THREE.MeshBasicMaterial({ color: 0x0b1021, transparent: true, opacity: 0.34, depthWrite: false })
+            );
+            shadow.rotation.x = -Math.PI / 2;
+            shadow.position.y = 0.08;
+            g.add(shadow, p1, p2);
+            return g;
+        }
+
+        // HD-2D 中央石板圓形廣場＋發光水晶噴泉（華爸 & 小Mu 並肩鎮守於噴泉前！）
+        function buildHd2dCentralFountain() {
+            const fGroup = new THREE.Group();
+            fGroup.position.set(0, 0.3, 4.2);
+
+            // 環形深灰藍石板底座
+            const cobbleObj = PixelTextures.createPixelMaterial(THREE, "cobbleCircle", 3, 3);
+            const ringBase = new THREE.Mesh(new THREE.CylinderGeometry(10.2, 10.6, 0.22, 24), cobbleObj.material);
+            ringBase.position.y = 0.08;
+            ringBase.receiveShadow = true;
+            fGroup.add(ringBase);
+
+            // 噴泉外池壁
+            const stoneObj = PixelTextures.createPixelMaterial(THREE, "clockStone", 4, 1);
+            const basinOuter = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.7, 1.0, 16), stoneObj.material);
+            basinOuter.position.y = 0.65;
+            basinOuter.castShadow = true;
+            basinOuter.receiveShadow = true;
+            fGroup.add(basinOuter);
+
+            // 波光粼粼水面
+            const waterObj = PixelTextures.createPixelMaterial(THREE, "waterFountain", 2, 2, { emissive: 0x0284c7, emissiveIntensity: 0.35 });
+            const waterMesh = new THREE.Mesh(new THREE.CylinderGeometry(3.85, 3.85, 0.16, 16), waterObj.material);
+            waterMesh.position.y = 1.06;
+            fGroup.add(waterMesh);
+            animatedProps.fountainWater = waterObj.texture;
+            sceneLighting.emissives.push({ mesh: waterMesh, dayIntensity: 0.22, nightIntensity: 0.65 });
+
+            // 中央石柱與旋轉發光水晶
+            const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.25, 2.3, 8), stoneObj.material);
+            pillar.position.y = 1.9;
+            pillar.castShadow = true;
+            fGroup.add(pillar);
+
+            const crystalGeo = new THREE.OctahedronGeometry(1.08, 0);
+            const crystalMat = new THREE.MeshLambertMaterial({
+                color: 0x7dd3fc,
+                emissive: 0x38bdf8,
+                emissiveIntensity: 0.75
+            });
+            const crystal = new THREE.Mesh(crystalGeo, crystalMat);
+            crystal.scale.set(0.82, 1.45, 0.82);
+            crystal.position.y = 4.3;
+            fGroup.add(crystal);
+            animatedProps.fountainCrystal = crystal;
+            sceneLighting.emissives.push({ mesh: crystal, dayIntensity: 0.55, nightIntensity: 1.25 });
+
+            // 噴泉四周木長椅與像素花圃
+            const benchWood = PixelTextures.createPixelMaterial(THREE, "woodDesk", 1, 1).material;
+            [[-7.2, 0.0, Math.PI / 2], [7.2, 0.0, -Math.PI / 2]].forEach(([bx, bz, rotY]) => {
+                const bench = new THREE.Group();
+                bench.position.set(bx, 0.2, bz);
+                bench.rotation.y = rotY;
+                const seat = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 1.1), benchWood);
+                seat.position.y = 0.9;
+                seat.castShadow = true;
+                const legL = makeBox(0.28, 0.9, 0.9, 0x334155, -1.35, 0.45, 0);
+                const legR = makeBox(0.28, 0.9, 0.9, 0x334155, 1.35, 0.45, 0);
+                bench.add(seat, legL, legR);
+                fGroup.add(bench);
+            });
+
+            markInteractiveProp(fGroup, "crystalFountain", "💎 點擊魔法水晶噴泉：濺起星芒水花並切換水晶光色！");
+            interactivePropsGroup.add(fGroup);
         }
 
         // 建構 3D 學校大背景（三層鐘樓教學大樓、校門、操場、圍牆、大樹、雲朵）
         function buildSchoolEnvironment() {
-            // 草地大底板（聖誕雪夜覆蓋白雪）
-            scene.add(makeBox(180, 1, 150, CHRISTMAS_THEME ? 0xdbeafe : 0x4ade80, 0, -0.5, 0, { castShadow: false }));
-            // 校園中央石磚地坪
-            scene.add(makeBox(92, 0.3, 74, CHRISTMAS_THEME ? 0xf1f5f9 : 0xe2e8f0, 0, 0.15, 2, { castShadow: false }));
-            // 十字走廊地磚
-            scene.add(makeBox(8, 0.36, 72, CHRISTMAS_THEME ? 0xfef9c3 : 0xfef3c7, 0, 0.18, 4, { castShadow: false }));
-            scene.add(makeBox(84, 0.36, 6, CHRISTMAS_THEME ? 0xfef9c3 : 0xfef3c7, 0, 0.18, 8, { castShadow: false }));
+            // 草地大底板（程式像素貼圖 + 迷你小花）
+            const grassMatObj = PixelTextures.createPixelMaterial(THREE, CHRISTMAS_THEME ? "snowGrass" : "grass", 18, 15);
+            const grassMesh = new THREE.Mesh(new THREE.BoxGeometry(180, 1, 150), grassMatObj.material);
+            grassMesh.position.set(0, -0.5, 0);
+            grassMesh.receiveShadow = true;
+            scene.add(grassMesh);
+            // 校園中央暖灰石磚地坪（pixel stonePlaza）
+            const plazaMatObj = PixelTextures.createPixelMaterial(THREE, "stonePlaza", 12, 10);
+            const plazaMesh = new THREE.Mesh(new THREE.BoxGeometry(92, 0.3, 74), plazaMatObj.material);
+            plazaMesh.position.set(0, 0.15, 2);
+            plazaMesh.receiveShadow = true;
+            scene.add(plazaMesh);
+            // 十字走廊地磚（pixel corridor）
+            const corrVObj = PixelTextures.createPixelMaterial(THREE, "corridor", 2, 18);
+            const corrVMesh = new THREE.Mesh(new THREE.BoxGeometry(8, 0.36, 72), corrVObj.material);
+            corrVMesh.position.set(0, 0.18, 4);
+            corrVMesh.receiveShadow = true;
+            scene.add(corrVMesh);
+            const corrHObj = PixelTextures.createPixelMaterial(THREE, "corridor", 20, 1.5);
+            const corrHMesh = new THREE.Mesh(new THREE.BoxGeometry(84, 0.36, 6), corrHObj.material);
+            corrHMesh.position.set(0, 0.18, 8);
+            corrHMesh.receiveShadow = true;
+            scene.add(corrHMesh);
 
             // ===== 後方三層樓鐘樓教學主大樓 (Z = -34) =====
             const mainBldg = new THREE.Group();
             mainBldg.position.set(0, 0, -34);
-            // 主建築本體
-            mainBldg.add(makeBox(76, 18, 12, 0xfef3c7, 0, 9, 0));
-            // 紅磚基座與女兒牆屋頂
-            mainBldg.add(makeBox(77, 2.5, 12.6, 0xb91c1c, 0, 1.25, 0));
-            mainBldg.add(makeBox(78, 1.4, 13.5, 0x991b1b, 0, 18.7, 0));
+            // 主建築本體（HD-2D 紅磚學院＋暖灰石基座＋深藍瓦片斜屋頂）
+            const wallMatObj = PixelTextures.createPixelMaterial(THREE, "redBrick", 14, 3);
+            const bldgBody = new THREE.Mesh(new THREE.BoxGeometry(76, 18, 12), wallMatObj.material);
+            bldgBody.position.set(0, 9, 0);
+            bldgBody.castShadow = true;
+            bldgBody.receiveShadow = true;
+            mainBldg.add(bldgBody);
+            // 石砌基座
+            const brickBaseObj = PixelTextures.createPixelMaterial(THREE, "clockStone", 14, 1);
+            const brickBase = new THREE.Mesh(new THREE.BoxGeometry(77.4, 2.8, 12.8), brickBaseObj.material);
+            brickBase.position.set(0, 1.4, 0);
+            brickBase.castShadow = true;
+            mainBldg.add(brickBase);
+            // 屋簷裝飾線
+            mainBldg.add(makeBox(77.8, 0.9, 13.4, 0xe2e8f0, 0, 18.2, 0));
+            // 真實 3D 深藍瓦片斜屋頂（左右雙翼三角稜柱，留中央鐘樓位置）
+            const roofShingleObj = PixelTextures.createPixelMaterial(THREE, "blueShingle", 8, 3);
+            const gableShape = new THREE.Shape();
+            gableShape.moveTo(-7.6, 0);
+            gableShape.lineTo(0, 6.2);
+            gableShape.lineTo(7.6, 0);
+            gableShape.closePath();
+            const leftRoofGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 32, bevelEnabled: false });
+            leftRoofGeo.rotateY(Math.PI / 2);
+            const leftRoof = new THREE.Mesh(leftRoofGeo, roofShingleObj.material);
+            leftRoof.position.set(-39, 18.5, 0);
+            leftRoof.castShadow = true;
+            const rightRoof = new THREE.Mesh(leftRoofGeo, roofShingleObj.material);
+            rightRoof.position.set(7, 18.5, 0);
+            rightRoof.castShadow = true;
+            mainBldg.add(leftRoof, rightRoof);
+            // 金色屋脊線
+            mainBldg.add(makeBox(32, 0.5, 0.65, 0xd4a84f, -23, 24.7, 0));
+            mainBldg.add(makeBox(32, 0.5, 0.65, 0xd4a84f, 23, 24.7, 0));
             if (CHRISTMAS_THEME) {
-                // 屋頂像素積雪層
-                mainBldg.add(makeBox(78.4, 0.7, 13.8, 0xf8fafc, 0, 19.65, 0, { castShadow: false }));
+                mainBldg.add(makeBox(78.4, 0.55, 13.8, 0xf8fafc, 0, 18.9, 0, { castShadow: false }));
             }
-            // 各樓層藍色窗戶（保存至 sceneLighting.windows 以支援黃昏與夜間點燈）
+            // 各樓層像素窗格（支援日間天藍十字窗與夜間金黃燈火窗切換）
+            sceneLighting.windowDayTex = PixelTextures.createPixelMaterial(THREE, "windowDay", 1, 1).texture;
+            sceneLighting.windowNightTex = PixelTextures.createPixelMaterial(THREE, "windowNight", 1, 1).texture;
             for (let floor = 0; floor < 3; floor++) {
                 const wy = 5 + floor * 5.2;
                 for (let wx = -32; wx <= 32; wx += 8) {
                     if (Math.abs(wx) < 6) continue;
-                    const winMesh = makeBox(4.2, 2.8, 0.5, 0x38bdf8, wx, wy, 6.05);
+                    const winMat = new THREE.MeshLambertMaterial({ map: sceneLighting.windowDayTex, emissive: 0x000000, emissiveIntensity: 0 });
+                    const winMesh = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.8, 0.5), winMat);
+                    winMesh.position.set(wx, wy, 6.05);
                     mainBldg.add(winMesh);
                     sceneLighting.windows.push(winMesh);
-                    mainBldg.add(makeBox(4.6, 0.35, 0.7, 0xffffff, wx, wy - 1.5, 6.1));
+                    mainBldg.add(makeBox(4.6, 0.35, 0.7, 0xe2e8f0, wx, wy - 1.5, 6.1));
                 }
             }
-            // 中央立體鐘樓
-            mainBldg.add(makeBox(12, 26, 13, 0xfde68a, 0, 13, 0.5));
-            mainBldg.add(makeBox(13.5, 1.6, 14.5, 0x991b1b, 0, 26.5, 0.5));
-            mainBldg.add(makeBox(8, 3.5, 8, 0xb91c1c, 0, 29, 0.5));
-            if (CHRISTMAS_THEME) {
-                mainBldg.add(makeBox(13.8, 0.65, 14.8, 0xf8fafc, 0, 27.55, 0.5, { castShadow: false }));
-                mainBldg.add(makeBox(8.4, 0.65, 8.4, 0xf8fafc, 0, 31.0, 0.5, { castShadow: false }));
-            }
-            // 大樓門口拱門
-            mainBldg.add(makeBox(6, 5.5, 1, 0x1e293b, 0, 2.75, 6.7));
+            // 中央石砌鐘樓＋深藍瓦片四角尖頂（還原 FB 封面與 HD-2D 概念圖）
+            const towerStoneObj = PixelTextures.createPixelMaterial(THREE, "clockStone", 3, 5);
+            const towerBody = new THREE.Mesh(new THREE.BoxGeometry(12.2, 26.5, 13), towerStoneObj.material);
+            towerBody.position.set(0, 13.25, 0.5);
+            towerBody.castShadow = true;
+            towerBody.receiveShadow = true;
+            mainBldg.add(towerBody);
+            mainBldg.add(makeBox(13.6, 1.3, 14.4, 0xe2e8f0, 0, 26.6, 0.5));
+            const spireObj = PixelTextures.createPixelMaterial(THREE, "blueShingle", 4, 3);
+            const spireGeo = new THREE.ConeGeometry(9.6, 10.2, 4);
+            const spireMesh = new THREE.Mesh(spireGeo, spireObj.material);
+            spireMesh.rotation.y = Math.PI / 4;
+            spireMesh.position.set(0, 32.1, 0.5);
+            spireMesh.castShadow = true;
+            mainBldg.add(spireMesh);
+            mainBldg.add(makeBox(1.4, 1.2, 1.4, 0xd4a84f, 0, 37.3, 0.5));
+            // 大樓拱形胡桃木大門
+            const doorWoodObj = PixelTextures.createPixelMaterial(THREE, "woodTrim", 1, 1);
+            const mainDoor = new THREE.Mesh(new THREE.BoxGeometry(5.6, 5.8, 0.9), doorWoodObj.material);
+            mainDoor.position.set(0, 2.9, 6.8);
+            mainBldg.add(mainDoor);
+            mainBldg.add(makeBox(6.8, 0.7, 1.2, 0xd4a84f, 0, 6.0, 6.85));
             // 鐘面與時針（點擊可敲響上下課鐘聲！）
             const clockFace = makeBox(5.2, 5.2, 0.6, 0xffffff, 0, 21.5, -26.9, { emissive: 0xfef08a, emissiveIntensity: 0.15 });
             const clockFrame = makeBox(5.8, 5.8, 0.4, 0x1e293b, 0, 21.5, -27.0);
@@ -2515,37 +2767,58 @@
             schoolSign.position.set(0, 14.2, 7.3);
             mainBldg.add(schoolSign);
             // 旗桿與校旗
-            mainBldg.add(makeBox(0.4, 9, 0.4, 0xe2e8f0, 0, 35, 0.5));
-            mainBldg.add(makeBox(3.8, 2.2, 0.2, 0xef4444, 2.0, 38, 0.5));
+            mainBldg.add(makeBox(0.4, 7.5, 0.4, 0xe2e8f0, 0, 41.2, 0.5));
+            mainBldg.add(makeBox(4.2, 2.4, 0.25, 0xd4a84f, 2.2, 43.4, 0.5));
             scene.add(mainBldg);
 
-            // ===== 右側 PU 紅土操場跑道 =====
-            scene.add(makeBox(18, 0.25, 64, 0xdc2626, 56, 0.12, 2, { castShadow: false }));
-            scene.add(makeBox(10, 0.28, 52, 0x22c55e, 56, 0.14, 2, { castShadow: false }));
+            // ===== 右側 PU 紅土操場跑道（像素顆粒貼圖） =====
+            const trackObj = PixelTextures.createPixelMaterial(THREE, "track", 3, 10);
+            const trackMesh = new THREE.Mesh(new THREE.BoxGeometry(18, 0.25, 64), trackObj.material);
+            trackMesh.position.set(56, 0.12, 2);
+            trackMesh.receiveShadow = true;
+            scene.add(trackMesh);
+            const infieldObj = PixelTextures.createPixelMaterial(THREE, "grass", 2, 8);
+            const infieldMesh = new THREE.Mesh(new THREE.BoxGeometry(10, 0.28, 52), infieldObj.material);
+            infieldMesh.position.set(56, 0.14, 2);
+            infieldMesh.receiveShadow = true;
+            scene.add(infieldMesh);
             // 白色跑道線
             scene.add(makeBox(0.3, 0.3, 60, 0xffffff, 49.5, 0.16, 2, { castShadow: false }));
             scene.add(makeBox(0.3, 0.3, 60, 0xffffff, 62.5, 0.16, 2, { castShadow: false }));
 
             // ===== 前方紅磚圍牆與大校門 (Z = 39) =====
-            scene.add(makeBox(36, 3.2, 1.4, 0xb91c1c, -28, 1.6, 39));
-            scene.add(makeBox(36, 3.2, 1.4, 0xb91c1c, 28, 1.6, 39));
+            const wallBrickL = PixelTextures.createPixelMaterial(THREE, "redBrick", 7, 1.2);
+            const fenceL = new THREE.Mesh(new THREE.BoxGeometry(36, 3.2, 1.4), wallBrickL.material);
+            fenceL.position.set(-28, 1.6, 39);
+            fenceL.castShadow = true;
+            const fenceR = new THREE.Mesh(new THREE.BoxGeometry(36, 3.2, 1.4), wallBrickL.material);
+            fenceR.position.set(28, 1.6, 39);
+            fenceR.castShadow = true;
+            scene.add(fenceL, fenceR);
             // 校門左右門柱與橫樑
-            scene.add(makeBox(2.8, 8.5, 2.8, 0x991b1b, -9.5, 4.25, 39));
-            scene.add(makeBox(2.8, 8.5, 2.8, 0x991b1b, 9.5, 4.25, 39));
+            const pillarBrick = PixelTextures.createPixelMaterial(THREE, "redBrick", 1, 2.5);
+            const pL = new THREE.Mesh(new THREE.BoxGeometry(2.8, 8.5, 2.8), pillarBrick.material);
+            pL.position.set(-9.5, 4.25, 39);
+            pL.castShadow = true;
+            const pR = new THREE.Mesh(new THREE.BoxGeometry(2.8, 8.5, 2.8), pillarBrick.material);
+            pR.position.set(9.5, 4.25, 39);
+            pR.castShadow = true;
+            scene.add(pL, pR);
             scene.add(makeBox(22, 1.6, 2.6, 0x7f1d1d, 0, 8.8, 39));
             const gateSign = makeSignBoard("把時間還給教學，把魔法留給課堂", "#fef3c7", "#7f1d1d", 18, 2.2);
             gateSign.position.set(0, 8.8, 40.4);
             scene.add(gateSign);
 
-            // 校園四周立體大樹
+            // 校園四周 HD-2D 2.5D 精緻像素大樹
             [
-                [-47, -26, 1.1], [-47, -8, 1.0], [-47, 14, 1.2], [-47, 32, 1.0],
-                [46, -26, 1.0], [46, 34, 1.1], [-36, 44, 0.9], [36, 44, 0.9]
-            ].forEach(([tx, tz, sc]) => scene.add(buildVoxelTree(tx, tz, sc)));
+                [-47, -26, 1.25], [-47, -8, 1.1], [-47, 14, 1.3], [-47, 32, 1.15],
+                [46, -26, 1.15], [46, 34, 1.2], [-36, 44, 1.0], [36, 44, 1.0],
+                [-14, -18, 0.9], [14, -18, 0.9], [-24, 34, 0.88], [24, 34, 0.88]
+            ].forEach(([tx, tz, sc]) => scene.add(buildHd2dPixelTree(tx, tz, sc)));
 
-            // 天空飄動立體白雲
+            // 天空飄動立體白雲（拉高並退至主大樓後方，不遮擋鐘樓與新年招牌）
             [
-                [-35, 34, -22], [18, 38, -28], [42, 32, 10], [-25, 36, 24]
+                [-44, 48, -56], [12, 52, -60], [48, 46, -48], [-18, 50, -52]
             ].forEach(([cx, cy, cz]) => {
                 const cloud = new THREE.Group();
                 cloud.position.set(cx, cy, cz);
@@ -2557,8 +2830,14 @@
             });
         }
 
-        // 建構四大開放式立體主題教室與細節道具
+        // 建構四大開放式立體主題教室與細節道具（全面套用程式化像素貼圖＋雙向互動機關）
         function buildFourZonePavilions() {
+            const zoneTexMap = {
+                animation: ["labTile", 5, 4],
+                interactive: ["magicCarpet", 5, 4],
+                teacher: ["woodFloor", 5, 4],
+                admin: ["officeTile", 5, 4]
+            };
             Object.values(CAMPUS_ZONES).forEach(zone => {
                 const { minX, maxX, minZ, maxZ } = zone.bounds;
                 const w = maxX - minX;
@@ -2566,11 +2845,21 @@
                 const cx = (minX + maxX) / 2;
                 const cz = (minZ + maxZ) / 2;
 
-                // 館區地板與邊框
-                scene.add(makeBox(w, 0.45, d, zone.floorHex, cx, 0.22, cz, { castShadow: false }));
+                // 館區專屬像素地磚
+                const [texKey, rx, ry] = zoneTexMap[zone.id] || ["stonePlaza", 4, 4];
+                const floorObj = PixelTextures.createPixelMaterial(THREE, texKey, rx, ry);
+                const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(w, 0.45, d), floorObj.material);
+                floorMesh.position.set(cx, 0.22, cz);
+                floorMesh.receiveShadow = true;
+                scene.add(floorMesh);
                 scene.add(makeBox(w + 0.6, 0.35, 0.6, zone.accentHex, cx, 0.35, maxZ));
-                // 後牆與招牌
-                scene.add(makeBox(w, 6.2, 0.8, 0xffffff, cx, 3.1, minZ));
+                // 後牆（像素暖白牆）與招牌
+                const backWallObj = PixelTextures.createPixelMaterial(THREE, "wallPlaster", 6, 1.5);
+                const backWall = new THREE.Mesh(new THREE.BoxGeometry(w, 6.2, 0.8), backWallObj.material);
+                backWall.position.set(cx, 3.1, minZ);
+                backWall.castShadow = true;
+                backWall.receiveShadow = true;
+                scene.add(backWall);
                 scene.add(makeBox(w, 1.0, 1.0, zone.accentHex, cx, 6.4, minZ));
                 const sign = makeSignBoard(zone.name, "#0f172a", "#ffffff", 18, 2.4);
                 sign.position.set(cx, 7.6, minZ + 0.4);
@@ -2578,7 +2867,10 @@
             });
 
             // ----- 1. 科學實驗室細節 (animation: x -40..-4, z -24..6) -----
-            scene.add(makeBox(14, 4.2, 0.4, 0x065f46, -22, 3.4, -23.3));
+            const chalkObj = PixelTextures.createPixelMaterial(THREE, "chalkboard", 1, 1);
+            const chalkMesh = new THREE.Mesh(new THREE.BoxGeometry(14, 4.2, 0.4), chalkObj.material);
+            chalkMesh.position.set(-22, 3.4, -23.3);
+            scene.add(chalkMesh);
             scene.add(makeBox(14.6, 0.4, 0.6, 0x92400e, -22, 1.2, -23.2));
             const rainbowGroup = new THREE.Group();
             rainbowGroup.visible = false;
@@ -2627,7 +2919,30 @@
             });
 
             // ----- 2. 魔術社團細節 (interactive: x 4..40, z -24..6) -----
-            scene.add(makeBox(18, 0.6, 8, 0x991b1b, 22, 0.6, -18));
+            // 紅絲絨舞台布幕
+            const curtainObj = PixelTextures.createPixelMaterial(THREE, "curtain", 5, 1);
+            const curtainMesh = new THREE.Mesh(new THREE.BoxGeometry(20, 5.8, 0.45), curtainObj.material);
+            curtainMesh.position.set(22, 3.0, -23.2);
+            scene.add(curtainMesh);
+            // 舞台聚光燈光錐（點擊舞台可開啟 6 秒燈光秀並召集魔術社小人！）
+            const spotGroup = new THREE.Group();
+            spotGroup.position.set(22, 0.5, -17.5);
+            const coneGeo = new THREE.ConeGeometry(6.5, 11, 20, 1, true);
+            const coneMatL = new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false });
+            const coneL = new THREE.Mesh(coneGeo, coneMatL);
+            coneL.position.set(-4.2, 5.8, 0);
+            coneL.rotation.z = 0.25;
+            const coneMatR = new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false });
+            const coneR = new THREE.Mesh(coneGeo, coneMatR);
+            coneR.position.set(4.2, 5.8, 0);
+            coneR.rotation.z = -0.25;
+            spotGroup.add(coneL, coneR);
+            scene.add(spotGroup);
+            animatedProps.stageSpotlights = { cones: [coneL, coneR], timer: 0 };
+
+            const stageBase = makeBox(18, 0.6, 8, 0x991b1b, 22, 0.6, -18);
+            markInteractiveProp(stageBase, "stageSpotlight", "🎭 點擊魔術舞台：開啟燈光秀 & 召集小人圍觀灑紙花！");
+            interactivePropsGroup.add(stageBase);
             scene.add(makeBox(6.5, 2.2, 4.0, 0x7f1d1d, 22, 1.8, -17.5));
             scene.add(makeBox(7.0, 0.3, 4.4, 0xfacc15, 22, 2.95, -17.5));
             const hatBrim = makeBox(3.6, 0.35, 3.6, 0x18181b, 22, 3.25, -17.5);
@@ -2661,17 +2976,32 @@
             });
 
             // ----- 3. 智慧教室細節 (teacher: x -40..-4, z 10..34) -----
-            scene.add(makeBox(16, 4.2, 0.4, 0x14532d, -22, 3.4, 10.7));
-            scene.add(makeBox(4.8, 2.6, 2.6, 0xb45309, -22, 1.5, 14.2));
+            // 可點擊切換畫面的動態像素「智慧教室電子大屏」
+            const screenObj = PixelTextures.createPixelMaterial(THREE, "smartScreen", 1, 1, { emissive: 0x1e3a8a, emissiveIntensity: 0.35 });
+            const screenMesh = new THREE.Mesh(new THREE.BoxGeometry(16, 4.4, 0.5), screenObj.material);
+            screenMesh.position.set(-22, 3.5, 10.65);
+            markInteractiveProp(screenMesh, "classroomScreen", "🖥️ 點擊智慧教室大屏：切換座位表／聯絡簿／抽籤 777，全班歡呼！");
+            interactivePropsGroup.add(screenMesh);
+            animatedProps.smartScreen = { canvas: screenObj.canvas, texture: screenObj.texture, modeIdx: 0 };
+            sceneLighting.emissives.push({ mesh: screenMesh, dayIntensity: 0.35, nightIntensity: 0.85 });
+
+            const deskMatObj = PixelTextures.createPixelMaterial(THREE, "woodDesk", 1, 1);
+            const podium = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.6, 2.6), deskMatObj.material);
+            podium.position.set(-22, 1.5, 14.2);
+            podium.castShadow = true;
+            scene.add(podium);
             for (let r = 0; r < 2; r++) {
                 for (let c = 0; c < 3; c++) {
                     const dx = -32 + c * 10;
                     const dz = 19.5 + r * 6.5;
-                    scene.add(makeBox(4.2, 0.35, 2.6, 0xd97706, dx, 1.9, dz));
+                    const dTop = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.35, 2.6), deskMatObj.material);
+                    dTop.position.set(dx, 1.9, dz);
+                    dTop.castShadow = true;
+                    scene.add(dTop);
                     scene.add(makeBox(0.35, 1.7, 2.2, 0x64748b, dx - 1.8, 0.95, dz));
                     scene.add(makeBox(0.35, 1.7, 2.2, 0x64748b, dx + 1.8, 0.95, dz));
-                    scene.add(makeBox(2.2, 0.3, 1.8, 0xf59e0b, dx, 1.1, dz + 2.0));
-                    scene.add(makeBox(2.2, 1.3, 0.25, 0xd97706, dx, 1.8, dz + 2.8));
+                    scene.add(makeBox(2.2, 0.3, 1.8, 0xd97706, dx, 1.1, dz + 2.0));
+                    scene.add(makeBox(2.2, 1.3, 0.25, 0xb45309, dx, 1.8, dz + 2.8));
                 }
             }
 
@@ -2694,9 +3024,38 @@
             });
             scene.add(makeBox(3.4, 3.0, 2.8, 0xe2e8f0, 35.5, 1.7, 26));
             scene.add(makeBox(3.5, 0.4, 2.9, 0x475569, 35.5, 3.3, 26));
-            scene.add(makeBox(3.2, 5.2, 2.2, 0x64748b, 9, 2.8, 12.2));
-            scene.add(makeBox(2.8, 1.2, 2.3, 0x94a3b8, 9, 4.2, 12.2));
-            scene.add(makeBox(2.8, 1.2, 2.3, 0x94a3b8, 9, 2.6, 12.2));
+            // ☕ 教師辦公室互動機關 1：茶水間咖啡機 (x: 9, z: 12.2)
+            const coffeeGroup = new THREE.Group();
+            coffeeGroup.position.set(9, 0, 12.2);
+            coffeeGroup.add(makeBox(3.2, 2.6, 2.2, 0x78350f, 0, 1.3, 0));
+            coffeeGroup.add(makeBox(2.4, 2.4, 1.8, 0x334155, 0, 3.8, 0));
+            const coffeeLed = makeBox(1.8, 0.4, 0.2, 0x22c55e, 0, 4.5, 0.95, { emissive: 0x22c55e, emissiveIntensity: 0.9 });
+            coffeeGroup.add(coffeeLed);
+            coffeeGroup.add(makeBox(0.7, 0.8, 0.7, 0xffffff, 0, 3.0, 0.95));
+            markInteractiveProp(coffeeGroup, "coffeeMachine", "☕ 點擊咖啡機：泡咖啡冒熱氣，老師小人跑來續命加速！");
+            interactivePropsGroup.add(coffeeGroup);
+
+            // 📡 走廊互動機關 2：QR 打卡簽到機 (x: 5.5, z: 24)
+            const kioskGroup = new THREE.Group();
+            kioskGroup.position.set(5.5, 0, 24);
+            kioskGroup.add(makeBox(1.6, 3.6, 1.0, 0x1e293b, 0, 1.8, 0));
+            const kioskScreen = makeBox(1.2, 1.4, 0.2, 0x10b981, 0, 2.7, 0.52, { emissive: 0x10b981, emissiveIntensity: 0.75 });
+            kioskGroup.add(kioskScreen);
+            kioskGroup.add(makeBox(2.2, 0.35, 1.6, 0x475569, 0, 0.2, 0));
+            markInteractiveProp(kioskGroup, "checkinKiosk", "📡 點擊 QR 打卡機：嗶！即時亮綠光模擬掃碼簽到");
+            interactivePropsGroup.add(kioskGroup);
+            animatedProps.kioskScreen = kioskScreen;
+            sceneLighting.emissives.push({ mesh: kioskScreen, dayIntensity: 0.75, nightIntensity: 1.3 });
+            // 教室與辦公室像素書櫃與盆栽點綴
+            scene.add(buildPixelBookshelf(-36.5, -22.6));
+            scene.add(buildPixelBookshelf(-36.5, 11.4));
+            scene.add(buildPixelBookshelf(36.5, 11.4));
+            scene.add(buildPottedPlant(-5.6, -22.2));
+            scene.add(buildPottedPlant(5.6, -22.2));
+            scene.add(buildPottedPlant(-5.6, 12.0));
+            scene.add(buildPottedPlant(38.0, 12.0));
+            scene.add(buildPottedPlant(-11.5, 34.0));
+            scene.add(buildPottedPlant(11.5, 34.0));
         }
 
         // 建構校門口內側「3D 華爸許願佈告欄」(x: -14.5, z: 35.5)
@@ -2738,38 +3097,59 @@
             interactivePropsGroup.add(board);
         }
 
-        // 建構校園夜間路燈與 3D 星空粒子
+        // 建構校園 HD-2D 復古路燈（暖金光暈 + PointLight 池光）與暮色星空＋螢火蟲
         function buildNightEnvironmentProps() {
-            // 校園中央步道 4 座復古路燈
+            const haloTex = new THREE.CanvasTexture(PixelTextures.generateTextureCanvas("lampHalo"));
+            const haloMat = new THREE.SpriteMaterial({
+                map: haloTex,
+                color: 0xffd56a,
+                transparent: true,
+                opacity: 0.78,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            // 廣場與步道 6 座復古鐵藝路燈（上限 4 盞 PointLight 維持手機流暢）
             [
-                [-6.5, 24], [6.5, 24],
-                [-6.5, -6], [6.5, -6]
-            ].forEach(([lx, lz]) => {
+                [-7.8, 22, true], [7.8, 22, true],
+                [-11.5, 4.2, true], [11.5, 4.2, true],
+                [-6.8, -11, false], [6.8, -11, false]
+            ].forEach(([lx, lz, hasLight]) => {
                 const lampGroup = new THREE.Group();
                 lampGroup.position.set(lx, 0, lz);
-                lampGroup.add(makeBox(0.45, 6.2, 0.45, 0x334155, 0, 3.1, 0));
-                lampGroup.add(makeBox(1.1, 0.3, 1.1, 0x1e293b, 0, 6.3, 0));
-                const bulb = makeBox(0.85, 0.85, 0.85, 0xfef08a, 0, 6.8, 0, {
+                lampGroup.add(makeBox(0.8, 0.6, 0.8, 0x1e293b, 0, 0.3, 0));
+                lampGroup.add(makeBox(0.36, 6.0, 0.36, 0x334155, 0, 3.3, 0));
+                lampGroup.add(makeBox(1.15, 0.25, 1.15, 0x1e293b, 0, 6.4, 0));
+                const bulb = makeBox(0.82, 0.92, 0.82, 0xfef08a, 0, 6.95, 0, {
                     emissive: 0xfacc15,
                     emissiveIntensity: 0.1
                 });
                 lampGroup.add(bulb);
 
-                const ptLight = new THREE.PointLight(0xfde047, 0, 26);
-                ptLight.position.set(0, 6.8, 0);
-                lampGroup.add(ptLight);
+                const halo = new THREE.Sprite(haloMat.clone());
+                halo.scale.set(8.8, 8.8, 1);
+                halo.position.set(0, 7.0, 0);
+                halo.visible = false;
+                lampGroup.add(halo);
+
+                let ptLight = null;
+                if (hasLight) {
+                    ptLight = new THREE.PointLight(0xfbbf24, 0, 36);
+                    ptLight.position.set(0, 6.9, 0);
+                    lampGroup.add(ptLight);
+                }
 
                 scene.add(lampGroup);
-                sceneLighting.streetLamps.push({ bulb, light: ptLight });
+                sceneLighting.streetLamps.push({ bulb, light: ptLight, halo });
             });
 
             // 3D 夜空星辰粒子群
             const starGroup = new THREE.Group();
-            for (let i = 0; i < 90; i++) {
-                const sx = (Math.random() - 0.5) * 200;
-                const sy = 42 + Math.random() * 55;
-                const sz = (Math.random() - 0.5) * 160 - 15;
-                const sSize = 0.35 + Math.random() * 0.45;
+            for (let i = 0; i < 110; i++) {
+                const sx = (Math.random() - 0.5) * 210;
+                const sy = 40 + Math.random() * 58;
+                const sz = (Math.random() - 0.5) * 160 - 18;
+                const sSize = 0.3 + Math.random() * 0.45;
                 const star = makeBox(sSize, sSize, sSize, 0xfef08a, sx, sy, sz, {
                     emissive: 0xfef08a,
                     emissiveIntensity: 1.0,
@@ -2780,13 +3160,33 @@
             starGroup.visible = false;
             scene.add(starGroup);
             sceneLighting.starField = starGroup;
+
+            // 暮色模式飄浮金色像素螢火蟲
+            const ffGroup = new THREE.Group();
+            const ffList = [];
+            for (let i = 0; i < 28; i++) {
+                const bx = (Math.random() - 0.5) * 76;
+                const by = 1.8 + Math.random() * 6.5;
+                const bz = (Math.random() - 0.5) * 52;
+                const dot = makeBox(0.28, 0.28, 0.28, 0xfde047, bx, by, bz, {
+                    emissive: 0xfde047,
+                    emissiveIntensity: 1.4,
+                    castShadow: false
+                });
+                ffGroup.add(dot);
+                ffList.push({ mesh: dot, bx, by, bz, phase: Math.random() * Math.PI * 2, spd: 0.7 + Math.random() * 0.9 });
+            }
+            ffGroup.visible = false;
+            scene.add(ffGroup);
+            animatedProps.fireflyGroup = ffGroup;
+            animatedProps.fireflies = ffList;
         }
 
         // 🎆 建構期間限定 2027 新年煙火校園裝飾（中央煙火發射台、喜慶紅燈籠柱與互動煙火系統）
         function buildNewYearCampusDecorations() {
-            // 1. 中央廣場 3D 跨年煙火發射台（點擊放煙火並開啟「新年煙火刮刮樂」）
+            // 1. 中央廣場後方 3D 跨年煙火發射台（避開水晶噴泉與華爸/小Mu 焦點區）
             const stageGroup = new THREE.Group();
-            stageGroup.position.set(0, 0.3, -1);
+            stageGroup.position.set(0, 0.3, -15.5);
 
             // 金邊紅底雙層舞台基座
             stageGroup.add(makeBox(7.6, 0.6, 7.6, 0x991b1b, 0, 0.3, 0));
@@ -2927,149 +3327,213 @@
             group.add(hat);
         }
 
-        // 建立 3D 個別化體素小人（支援 outfitStyle、hairStyle、accessory、handProp）
+        // 建立 HD-2D 2.5D 像素精靈角色（PixelLab 風格 1px 深色外框 + 4 向 3 幀 + 柔和接地圓影與分區光環）
+        function applyNearestSpriteTexture(tex, cols, rows) {
+            tex.magFilter = THREE.NearestFilter;
+            tex.minFilter = THREE.NearestFilter;
+            tex.generateMipmaps = false;
+            tex.wrapS = THREE.ClampToEdgeWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            tex.repeat.set(1 / cols, 1 / rows);
+            tex.needsUpdate = true;
+        }
+
+        // 建立頭頂微型工作／互動文字氣泡（僅於工作、聊天、喝咖啡或答錯提示時短暫顯示）
+        function createThoughtBubbleSprite(spriteH) {
+            const c = document.createElement("canvas");
+            c.width = 256;
+            c.height = 68;
+            const tex = new THREE.CanvasTexture(c);
+            tex.minFilter = THREE.LinearFilter;
+            const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(4.5, 1.2, 1);
+            sprite.position.set(0, (spriteH || 6.3) + 2.25, 0);
+            sprite.renderOrder = 14;
+            sprite.visible = false;
+            sprite.userData.canvas = c;
+            sprite.userData.texture = tex;
+            return sprite;
+        }
+
+        function setNpcThought(npc, text, frames, bgHex) {
+            if (!npc || !npc.meshObj || !npc.meshObj.thoughtSprite) return;
+            const sp = npc.meshObj.thoughtSprite;
+            const c = sp.userData.canvas;
+            const tex = sp.userData.texture;
+            const ctx = c.getContext("2d");
+            ctx.clearRect(0, 0, c.width, c.height);
+
+            ctx.fillStyle = bgHex || "#fffbeb";
+            ctx.strokeStyle = "#1a1224";
+            ctx.lineWidth = 6;
+            ctx.fillRect(10, 6, 236, 46);
+            ctx.strokeRect(10, 6, 236, 46);
+            // 小箭頭
+            ctx.beginPath();
+            ctx.moveTo(118, 52);
+            ctx.lineTo(128, 64);
+            ctx.lineTo(138, 52);
+            ctx.closePath();
+            ctx.fillStyle = bgHex || "#fffbeb";
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#0f172a";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            let fs = 24;
+            const str = String(text || "");
+            while (fs > 15) {
+                ctx.font = `900 ${fs}px 'Noto Sans TC', sans-serif`;
+                if (ctx.measureText(str).width <= 212) break;
+                fs -= 2;
+            }
+            ctx.font = `900 ${fs}px 'Noto Sans TC', sans-serif`;
+            ctx.fillText(str, 128, 29);
+            tex.needsUpdate = true;
+            sp.visible = true;
+            npc.thoughtTimer = frames || 110;
+        }
+
         function create3DVoxelCharacter(proj) {
             const group = new THREE.Group();
-            const app = proj.appearance || {};
-            const outfitColor = new THREE.Color(app.outfitColor || "#38bdf8");
-            const hairColor = new THREE.Color(app.hairColor || "#1e293b");
-            const skinColor = 0xfed7aa;
+            const zone = CAMPUS_ZONES[proj.category] || CAMPUS_ZONES.teacher;
+            const prof = PixelSprites.resolveProfile(proj);
+            const scaleFactor = proj.isPrincipal ? 1.15 : 1.0;
 
-            // 雙腿
-            const leftLeg = makeBox(0.55, 1.0, 0.55, 0x1e293b, -0.35, 0.5, 0);
-            const rightLeg = makeBox(0.55, 1.0, 0.55, 0x1e293b, 0.35, 0.5, 0);
-            group.add(leftLeg, rightLeg);
+            // 1. 柔和圓形接觸陰影（取代硬邊腿部陰影）
+            const shadowGeo = new THREE.CircleGeometry(1.75 * scaleFactor, 20);
+            const shadowMat = new THREE.MeshBasicMaterial({
+                color: 0x0f172a,
+                transparent: true,
+                opacity: 0.34,
+                depthWrite: false
+            });
+            const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+            shadowMesh.rotation.x = -Math.PI / 2;
+            shadowMesh.position.y = 0.08;
+            group.add(shadowMesh);
 
-            // 身體服裝
-            const style = app.persona || app.outfitStyle || "vest";
-            const bodyColor = (style === "labcoat" || style === "scientist") ? 0xf8fafc : outfitColor;
-            const body = makeBox(1.4, 1.35, 0.85, bodyColor, 0, 1.65, 0);
-            group.add(body);
+            // 2. 分區色細光環（Hover 時高亮並放大）
+            const ringGeo = new THREE.RingGeometry(1.48 * scaleFactor, 1.88 * scaleFactor, 24);
+            const ringMat = new THREE.MeshBasicMaterial({
+                color: proj.isPrincipal ? 0xf59e0b : (zone.accentHex || 0x38bdf8),
+                transparent: true,
+                opacity: proj.isPrincipal ? 0.85 : 0.58,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            const footRing = new THREE.Mesh(ringGeo, ringMat);
+            footRing.rotation.x = -Math.PI / 2;
+            footRing.position.y = 0.1;
+            footRing.userData.projectId = proj.id;
+            group.add(footRing);
 
-            if (style === "magician" || style === "tuxedo") {
-                group.add(makeBox(0.65, 1.1, 0.9, 0x9333ea, 0, 1.65, 0));
-                group.add(makeBox(0.45, 0.25, 0.94, 0xef4444, 0, 2.1, 0));
-            } else if (style === "engineer" || style === "hoodie") {
-                group.add(makeBox(0.85, 0.38, 0.9, 0xfde047, 0, 1.38, 0));
-                group.add(makeBox(0.12, 0.45, 0.92, 0xf8fafc, -0.22, 1.98, 0));
-                group.add(makeBox(0.12, 0.45, 0.92, 0xf8fafc, 0.22, 1.98, 0));
-            } else if (style === "scientist" || style === "labcoat") {
-                group.add(makeBox(0.52, 1.15, 0.9, outfitColor, 0, 1.65, 0));
-            } else if (style === "suit") {
-                group.add(makeBox(0.5, 1.1, 0.9, 0xffffff, 0, 1.65, 0));
-                group.add(makeBox(0.2, 0.85, 0.94, 0x0f172a, 0, 1.65, 0));
-            } else {
-                group.add(makeBox(0.55, 1.1, 0.9, 0xffffff, 0, 1.65, 0));
-                if (proj.isPrincipal) {
-                    group.add(makeBox(0.2, 0.85, 0.94, 0xdc2626, 0, 1.65, 0));
+            // 3. 2.5D 直立像素精靈 Billboard 平面（優先載入真 8 向透明去背精靈表，預留 8dir-anim 多幀擴充）
+            const atlasCanvas = PixelSprites.createSpriteAtlasCanvas(proj);
+            let cols = PixelSprites.COLS;
+            let rows = PixelSprites.ROWS;
+            let spriteMode = "4dir";
+            let framesPerDir = 1;
+            let spriteTex = new THREE.CanvasTexture(atlasCanvas);
+            applyNearestSpriteTexture(spriteTex, cols, rows);
+
+            const spriteW = (proj.isMascot ? 6.6 : 6.4) * scaleFactor;
+            const spriteH = (proj.isMascot ? 6.6 : 7.0) * scaleFactor;
+            const spriteGeo = new THREE.PlaneGeometry(spriteW, spriteH);
+            const spriteColor = sceneLighting.mode === "twilight" ? 0xf3f5ff : 0xffffff;
+            const spriteMat = new THREE.MeshBasicMaterial({
+                map: spriteTex,
+                color: spriteColor,
+                transparent: true,
+                alphaTest: 0.42,
+                side: THREE.DoubleSide
+            });
+            const spriteMesh = new THREE.Mesh(spriteGeo, spriteMat);
+            spriteMesh.position.y = spriteH / 2 + 0.05;
+            spriteMesh.userData.projectId = proj.id;
+            group.add(spriteMesh);
+
+            let currentDir = "";
+            let currentFrame = -1;
+            const setSpriteFrame = (dir, frameIdx) => {
+                if (spriteMode === "8dir") {
+                    const idx8 = PixelSprites.DIR8_TO_IDX[dir] !== undefined ? PixelSprites.DIR8_TO_IDX[dir] : 0;
+                    if (dir === currentDir && currentFrame === 0) return;
+                    currentDir = dir;
+                    currentFrame = 0;
+                    spriteTex.offset.set(idx8 / cols, 0);
+                    return;
                 }
-            }
+                if (spriteMode === "8dir-anim") {
+                    const idx8 = PixelSprites.DIR8_TO_IDX[dir] !== undefined ? PixelSprites.DIR8_TO_IDX[dir] : 0;
+                    const safeCol = ((frameIdx % framesPerDir) + framesPerDir) % framesPerDir;
+                    if (dir === currentDir && safeCol === currentFrame) return;
+                    currentDir = dir;
+                    currentFrame = safeCol;
+                    spriteTex.offset.set(safeCol / cols, 1 - (idx8 + 1) / rows);
+                    return;
+                }
+                const safeDir = dir in PixelSprites.DIR_TO_ROW ? dir : "south";
+                const safeCol = ((frameIdx % cols) + cols) % cols;
+                if (safeDir === currentDir && safeCol === currentFrame) return;
+                currentDir = safeDir;
+                currentFrame = safeCol;
+                const rowIdx = PixelSprites.DIR_TO_ROW[safeDir] % rows;
+                spriteTex.offset.set(safeCol / cols, 1 - (rowIdx + 1) / rows);
+            };
+            setSpriteFrame("south", 0);
 
-            // 雙臂
-            const sleeveColor = (style === "labcoat" || style === "scientist") ? 0xf8fafc : outfitColor;
-            const leftArm = new THREE.Group();
-            leftArm.position.set(-0.92, 2.15, 0);
-            leftArm.add(makeBox(0.42, 1.15, 0.45, sleeveColor, 0, -0.45, 0));
-            leftArm.add(makeBox(0.4, 0.3, 0.42, skinColor, 0, -1.05, 0));
+            // 支援由 sprites/manifest.json 載入 8 向精靈表（及未來 PixelLab 8dir-anim 多幀）
+            PixelSprites.applyExternalSpriteIfAvailable(proj.id, (ext) => {
+                const newTex = new THREE.CanvasTexture(ext.image);
+                spriteMode = ext.mode || "4dir";
+                cols = ext.cols || (spriteMode === "8dir" ? 8 : 3);
+                rows = ext.rows || (spriteMode === "8dir" ? 1 : (spriteMode === "8dir-anim" ? 8 : 4));
+                framesPerDir = ext.framesPerDir || 1;
+                applyNearestSpriteTexture(newTex, cols, rows);
+                spriteTex.dispose();
+                spriteTex = newTex;
+                spriteMat.map = newTex;
+                spriteMat.needsUpdate = true;
+                currentDir = "";
+                currentFrame = -1;
+                setSpriteFrame(spriteMode.startsWith("8dir") ? "S" : "south", 0);
+            });
 
-            const rightArm = new THREE.Group();
-            rightArm.position.set(0.92, 2.15, 0);
-            rightArm.add(makeBox(0.42, 1.15, 0.45, sleeveColor, 0, -0.45, 0));
-            rightArm.add(makeBox(0.4, 0.3, 0.42, skinColor, 0, -1.05, 0));
-
-            // 右手專屬專案道具
-            const prop = app.handProp;
-            if (prop === "flask") {
-                rightArm.add(makeBox(0.45, 0.5, 0.45, 0x38bdf8, 0, -1.25, 0.42));
-                rightArm.add(makeBox(0.22, 0.3, 0.22, 0xe0f2fe, 0, -0.92, 0.42));
-            } else if (prop === "magnet") {
-                rightArm.add(makeBox(0.52, 0.18, 0.2, 0xef4444, 0, -1.15, 0.45));
-                rightArm.add(makeBox(0.16, 0.4, 0.2, 0xef4444, -0.18, -1.35, 0.45));
-                rightArm.add(makeBox(0.16, 0.4, 0.2, 0x3b82f6, 0.18, -1.35, 0.45));
-            } else if (prop === "board") {
-                rightArm.add(makeBox(0.65, 0.14, 0.5, 0x16a34a, 0, -1.15, 0.48));
-                rightArm.add(makeBox(0.25, 0.18, 0.25, 0x1e293b, 0, -1.06, 0.48));
-            } else if (prop === "wand") {
-                rightArm.add(makeBox(0.12, 0.12, 1.35, 0x18181b, 0, -1.08, 0.65));
-                rightArm.add(makeBox(0.14, 0.14, 0.25, 0xffffff, 0, -1.08, 1.32));
-            } else if (prop === "pointer") {
-                rightArm.add(makeBox(0.1, 0.1, 1.5, 0xf59e0b, 0, -1.05, 0.75));
-            } else if (prop === "clipboard") {
-                rightArm.add(makeBox(0.55, 0.72, 0.12, 0xb45309, 0, -1.1, 0.45));
-                rightArm.add(makeBox(0.42, 0.56, 0.14, 0xffffff, 0, -1.12, 0.46));
-            }
-            group.add(leftArm, rightArm);
-
-            // 頭部與髮型
-            const head = makeBox(1.45, 1.35, 1.35, skinColor, 0, 3.0, 0);
-            const hairTop = makeBox(1.55, 0.42, 1.48, hairColor, 0, 3.72, -0.04);
-            const hairBack = makeBox(1.55, 1.1, 0.4, hairColor, 0, 3.15, -0.58);
-            group.add(head, hairTop, hairBack);
-
-            if (app.hairStyle === "spiky") {
-                group.add(makeBox(0.32, 0.45, 0.32, hairColor, -0.4, 4.02, 0.1));
-                group.add(makeBox(0.36, 0.55, 0.36, hairColor, 0, 4.08, 0.15));
-                group.add(makeBox(0.32, 0.45, 0.32, hairColor, 0.4, 4.02, 0.1));
-            } else if (app.hairStyle === "bob") {
-                group.add(makeBox(0.28, 1.1, 0.95, hairColor, -0.78, 3.05, -0.1));
-                group.add(makeBox(0.28, 1.1, 0.95, hairColor, 0.78, 3.05, -0.1));
-            } else if (app.hairStyle === "bun") {
-                group.add(makeBox(0.65, 0.55, 0.65, hairColor, 0, 4.15, -0.25));
-            }
-
-            // 五官
-            group.add(makeBox(0.22, 0.28, 0.1, 0x0f172a, -0.34, 3.02, 0.68));
-            group.add(makeBox(0.22, 0.28, 0.1, 0x0f172a, 0.34, 3.02, 0.68));
-            group.add(makeBox(0.26, 0.14, 0.08, 0xfda4af, -0.5, 2.75, 0.68));
-            group.add(makeBox(0.26, 0.14, 0.08, 0xfda4af, 0.5, 2.75, 0.68));
-
-            // 頭飾配件
-            const acc = app.accessory;
-            if (acc === "glasses") {
-                group.add(makeBox(0.48, 0.36, 0.12, 0x0f172a, -0.34, 3.02, 0.74));
-                group.add(makeBox(0.48, 0.36, 0.12, 0x0f172a, 0.34, 3.02, 0.74));
-                group.add(makeBox(0.24, 0.08, 0.12, 0x0f172a, 0, 3.05, 0.74));
-            } else if (acc === "goggles") {
-                group.add(makeBox(1.56, 0.36, 0.22, 0x38bdf8, 0, 3.55, 0.68));
-            } else if (acc === "tophat") {
-                group.add(makeBox(1.9, 0.18, 1.9, 0x18181b, 0, 3.98, 0));
-                group.add(makeBox(1.25, 1.05, 1.25, 0x18181b, 0, 4.55, 0));
-                group.add(makeBox(1.3, 0.2, 1.3, 0xa855f7, 0, 4.18, 0));
-            } else if (acc === "headset") {
-                group.add(makeBox(1.75, 0.22, 0.35, 0x0f172a, 0, 3.96, 0));
-                group.add(makeBox(0.25, 0.65, 0.55, 0x38bdf8, -0.88, 3.1, 0));
-                group.add(makeBox(0.25, 0.65, 0.55, 0x38bdf8, 0.88, 3.1, 0));
-            } else if (acc === "cap") {
-                group.add(makeBox(1.6, 0.35, 1.6, outfitColor, 0, 3.92, 0));
-                group.add(makeBox(1.4, 0.14, 0.75, outfitColor, 0, 3.76, 0.95));
-            } else if (acc === "antenna") {
-                group.add(makeBox(0.14, 0.85, 0.14, 0x64748b, 0, 4.3, 0));
-                group.add(makeBox(0.38, 0.38, 0.38, 0x22c55e, 0, 4.82, 0, { emissive: 0x22c55e, emissiveIntensity: 0.7 }));
-            }
-
-            if (CHRISTMAS_THEME && acc !== "tophat") {
-                addSantaHatToGroup_(group, acc === "cap" ? 4.05 : 3.82);
-            }
-
-            // 頭頂浮動標籤與 Top 3 皇冠
-            const labelText = proj.isPrincipal ? (app.label || proj.title) : proj.title;
-            const labelSprite = createLabelSprite(labelText, app.defaultEmote, proj.isPrincipal);
+            // 4. 頭頂精簡短名牌與 Top 3 皇冠
+            const shortName = PixelSprites.getShortLabel(proj);
+            const labelSprite = createLabelSprite(shortName, prof.emote || proj.appearance?.defaultEmote, proj.isPrincipal, zone.accentHex);
             group.add(labelSprite);
 
             const crownMesh = createCrownMesh();
+            crownMesh.position.set(0, spriteH + 0.35, 0);
             group.add(crownMesh);
 
-            group.traverse(child => {
-                if (child.isMesh) {
-                    child.userData.projectId = proj.id;
-                }
-            });
+            const thoughtSprite = createThoughtBubbleSprite(spriteH);
+            group.add(thoughtSprite);
 
-            if (proj.isPrincipal) {
-                group.scale.set(1.18, 1.18, 1.18);
-            }
-
-            return { group, leftLeg, rightLeg, leftArm, rightArm, labelSprite, crownMesh };
+            // 相容欄位（避免舊邏輯存取 null）
+            const dummyLimb = { rotation: { x: 0, y: 0, z: 0 } };
+            return {
+                group,
+                spriteMesh,
+                spriteMat,
+                get spriteTex() { return spriteTex; },
+                footRing,
+                labelSprite,
+                thoughtSprite,
+                crownMesh,
+                is25D: true,
+                spriteH,
+                get spriteMode() { return spriteMode; },
+                setSpriteFrame,
+                leftLeg: dummyLimb,
+                rightLeg: dummyLimb,
+                leftArm: dummyLimb,
+                rightArm: dummyLimb
+            };
         }
 
         // 重建全校 3D 小人
@@ -3082,10 +3546,12 @@
             npcs = allProjects.map((proj, idx) => {
                 const zone = CAMPUS_ZONES[proj.category] || CAMPUS_ZONES.teacher;
                 const startX = proj.isPrincipal
-                    ? 0
-                    : zone.bounds.minX + 5 + Math.random() * (zone.bounds.maxX - zone.bounds.minX - 10);
-                const startZ = proj.isPrincipal
-                    ? 8
+                    ? -2.8
+                    : (proj.isMascot
+                        ? 2.8
+                        : zone.bounds.minX + 5 + Math.random() * (zone.bounds.maxX - zone.bounds.minX - 10));
+                const startZ = (proj.isPrincipal || proj.isMascot)
+                    ? 10.6
                     : zone.bounds.minZ + 10 + Math.random() * (zone.bounds.maxZ - zone.bounds.minZ - 14);
 
                 const meshObj = create3DVoxelCharacter(proj);
@@ -3098,7 +3564,8 @@
                     z: startZ,
                     targetX: startX,
                     targetZ: startZ,
-                    speed: proj.isPrincipal ? 0.14 : (0.09 + Math.random() * 0.05),
+                    facingYaw: 0,
+                    speed: (proj.isPrincipal || proj.isMascot) ? 0.11 : (0.09 + Math.random() * 0.05),
                     waitTimer: Math.floor(Math.random() * 90),
                     animFrame: Math.random() * 10,
                     emote: proj.appearance?.defaultEmote || ACTION_ICONS[proj.category]?.[idx % 5] || "💡",
@@ -3107,11 +3574,30 @@
                     isTop3: false,
                     personaIndex: 0,
                     personaTimer: 320,
+                    behaviorState: (proj.isPrincipal || proj.isMascot) ? "working" : "walking",
+                    workTimer: (proj.isPrincipal || proj.isMascot) ? 260 : 0,
+                    chatTimer: 0,
+                    chatCooldown: 60 + Math.floor(Math.random() * 140),
+                    coffeeBoostTimer: 0,
+                    kioskCooldown: 0,
+                    thoughtTimer: 0,
                     meshObj: meshObj
                 };
             });
 
-            npcs.forEach(npc => pickNewTargetForNPC(npc));
+            npcs.forEach((npc, idx) => {
+                // 第一秒就熱鬧！開場直接讓 70% 小人進入專屬工作動作，並錯開時間
+                if (!isRollCallActive && idx % 10 < 7) {
+                    npc.behaviorState = "working";
+                    npc.workTimer = 110 + (idx * 23) % 150;
+                    const prof = PixelSprites.resolveProfile(npc.project);
+                    if (idx < 6 && Array.isArray(prof.workBubbles) && prof.workBubbles.length > 0) {
+                        setNpcThought(npc, prof.workBubbles[0], 170 + idx * 15, "#fffbeb");
+                    }
+                } else {
+                    pickNewTargetForNPC(npc);
+                }
+            });
             if (isRollCallActive) assignRollCallPositions();
             updateTop3Crowns();
         }
@@ -3284,52 +3770,95 @@
             }
         }
 
-        // 建立 3D 訪客體素小人（支援 LINE 頭像與即時同逛校園）
+        // 建立 HD-2D 2.5D 訪客像素精靈（保留圓形 LINE 頭像名牌與即時表情氣泡）
         function createVisitorVoxelCharacter(visitor, isSelf) {
             const group = new THREE.Group();
-            const palette = isSelf
-                ? { outfit: "#10b981", hair: "#1e293b" }
-                : ["#38bdf8", "#a855f7", "#f59e0b", "#fb7185", "#14b8a6"][Math.floor(Math.random() * 5)]
-                    ? { outfit: ["#38bdf8", "#a855f7", "#f59e0b", "#fb7185", "#14b8a6"][Math.abs(visitor.displayName?.charCodeAt(0) || 0) % 5], hair: "#334155" }
-                    : { outfit: "#38bdf8", hair: "#334155" };
 
-            const skinColor = 0xfed7aa;
-            const leftLeg = makeBox(0.5, 0.95, 0.5, 0x1e293b, -0.32, 0.48, 0);
-            const rightLeg = makeBox(0.5, 0.95, 0.5, 0x1e293b, 0.32, 0.48, 0);
-            const body = makeBox(1.3, 1.25, 0.8, new THREE.Color(palette.outfit), 0, 1.58, 0);
-            group.add(leftLeg, rightLeg, body);
-            group.add(makeBox(0.5, 0.9, 0.84, 0xffffff, 0, 1.58, 0));
+            const shadowGeo = new THREE.CircleGeometry(1.55, 18);
+            const shadowMat = new THREE.MeshBasicMaterial({
+                color: 0x0f172a,
+                transparent: true,
+                opacity: 0.32,
+                depthWrite: false
+            });
+            const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+            shadowMesh.rotation.x = -Math.PI / 2;
+            shadowMesh.position.y = 0.08;
+            group.add(shadowMesh);
 
-            const leftArm = new THREE.Group();
-            leftArm.position.set(-0.88, 2.05, 0);
-            leftArm.add(makeBox(0.38, 1.05, 0.4, new THREE.Color(palette.outfit), 0, -0.42, 0));
-            leftArm.add(makeBox(0.36, 0.28, 0.38, skinColor, 0, -0.98, 0));
+            const ringGeo = new THREE.RingGeometry(1.3, 1.65, 22);
+            const ringMat = new THREE.MeshBasicMaterial({
+                color: isSelf ? 0x10b981 : 0x38bdf8,
+                transparent: true,
+                opacity: isSelf ? 0.8 : 0.55,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            const footRing = new THREE.Mesh(ringGeo, ringMat);
+            footRing.rotation.x = -Math.PI / 2;
+            footRing.position.y = 0.1;
+            footRing.userData.visitorId = visitor.userId;
+            group.add(footRing);
 
-            const rightArm = new THREE.Group();
-            rightArm.position.set(0.88, 2.05, 0);
-            rightArm.add(makeBox(0.38, 1.05, 0.4, new THREE.Color(palette.outfit), 0, -0.42, 0));
-            rightArm.add(makeBox(0.36, 0.28, 0.38, skinColor, 0, -0.98, 0));
-            group.add(leftArm, rightArm);
+            const atlasCanvas = PixelSprites.createVisitorSpriteAtlasCanvas(visitor, isSelf);
+            const cols = PixelSprites.COLS;
+            const rows = PixelSprites.ROWS;
+            const spriteTex = new THREE.CanvasTexture(atlasCanvas);
+            applyNearestSpriteTexture(spriteTex, cols, rows);
 
-            group.add(makeBox(1.38, 1.28, 1.28, skinColor, 0, 2.88, 0));
-            group.add(makeBox(1.48, 0.4, 1.4, new THREE.Color(palette.hair), 0, 3.58, -0.04));
-            group.add(makeBox(0.2, 0.26, 0.1, 0x0f172a, -0.32, 2.9, 0.65));
-            group.add(makeBox(0.2, 0.26, 0.1, 0x0f172a, 0.32, 2.9, 0.65));
-            if (CHRISTMAS_THEME) {
-                addSantaHatToGroup_(group, 3.72);
-            }
+            const spriteW = 5.1;
+            const spriteH = 5.75;
+            const spriteGeo = new THREE.PlaneGeometry(spriteW, spriteH);
+            const spriteColor = sceneLighting.mode === "sunset" ? 0xffe9cf : (sceneLighting.mode === "night" ? 0xf1f5ff : 0xffffff);
+            const spriteMat = new THREE.MeshBasicMaterial({
+                map: spriteTex,
+                color: spriteColor,
+                transparent: true,
+                alphaTest: 0.45,
+                side: THREE.DoubleSide
+            });
+            const spriteMesh = new THREE.Mesh(spriteGeo, spriteMat);
+            spriteMesh.position.y = spriteH / 2 + 0.05;
+            spriteMesh.userData.visitorId = visitor.userId;
+            group.add(spriteMesh);
+
+            let currentDir = "";
+            let currentFrame = -1;
+            const setSpriteFrame = (dir, frameIdx) => {
+                const safeDir = dir in PixelSprites.DIR_TO_ROW ? dir : "south";
+                const safeCol = ((frameIdx % cols) + cols) % cols;
+                if (safeDir === currentDir && safeCol === currentFrame) return;
+                currentDir = safeDir;
+                currentFrame = safeCol;
+                const rowIdx = PixelSprites.DIR_TO_ROW[safeDir] % rows;
+                spriteTex.offset.set(safeCol / cols, 1 - (rowIdx + 1) / rows);
+            };
+            setSpriteFrame("south", 0);
 
             const labelSprite = createVisitorLabelSprite(visitor.displayName || "訪客", visitor.avatarUrl || "", isSelf);
+            labelSprite.position.set(0, spriteH + 0.9, 0);
             const emoteSprite = createEmoteBubbleSprite();
+            emoteSprite.position.set(0, spriteH + 3.0, 0);
             group.add(labelSprite, emoteSprite);
 
-            group.traverse(child => {
-                if (child.isMesh) {
-                    child.userData.visitorId = visitor.userId;
-                }
-            });
-
-            return { group, leftLeg, rightLeg, leftArm, rightArm, labelSprite, emoteSprite };
+            const dummyLimb = { rotation: { x: 0, y: 0, z: 0 } };
+            return {
+                group,
+                spriteMesh,
+                spriteMat,
+                spriteTex,
+                footRing,
+                labelSprite,
+                emoteSprite,
+                is25D: true,
+                spriteH,
+                get spriteMode() { return spriteMode; },
+                setSpriteFrame,
+                leftLeg: dummyLimb,
+                rightLeg: dummyLimb,
+                leftArm: dummyLimb,
+                rightArm: dummyLimb
+            };
         }
 
         // 平滑增量同步線上同逛訪客（保留現有小人平滑移動並即時顯示遠端表情）
@@ -3634,15 +4163,19 @@
                 return;
             }
             const zoneKeys = Object.keys(CAMPUS_ZONES);
-            const useHomeZone = !npc.project.isPrincipal && Math.random() < 0.45 && CAMPUS_ZONES[npc.project.category];
+            const useHomeZone = !npc.project.isPrincipal && !npc.project.isMascot && Math.random() < 0.75 && CAMPUS_ZONES[npc.project.category];
             const chosenKey = useHomeZone
                 ? npc.project.category
                 : zoneKeys[Math.floor(Math.random() * zoneKeys.length)];
             const zone = CAMPUS_ZONES[chosenKey];
 
-            if (Math.random() < 0.2) {
+            if (npc.project.isPrincipal || npc.project.isMascot) {
+                // 華爸與小Mu 主要在中央水晶噴泉前廣場悠閒散步
                 npc.targetX = (Math.random() - 0.5) * 14;
-                npc.targetZ = 4 + Math.random() * 8;
+                npc.targetZ = 10.2 + Math.random() * 5.8;
+            } else if (Math.random() < 0.2) {
+                npc.targetX = (Math.random() - 0.5) * 14;
+                npc.targetZ = 10.5 + Math.random() * 6;
             } else {
                 npc.targetX = zone.bounds.minX + 4 + Math.random() * (zone.bounds.maxX - zone.bounds.minX - 8);
                 npc.targetZ = zone.bounds.minZ + 9 + Math.random() * (zone.bounds.maxZ - zone.bounds.minZ - 12);
@@ -3654,8 +4187,11 @@
             const groups = { animation: [], interactive: [], teacher: [], admin: [] };
             npcs.forEach(npc => {
                 if (npc.project.isPrincipal) {
-                    npc.targetX = 0;
-                    npc.targetZ = 8;
+                    npc.targetX = -2.8;
+                    npc.targetZ = 10.6;
+                } else if (npc.project.isMascot) {
+                    npc.targetX = 2.8;
+                    npc.targetZ = 10.6;
                 } else {
                     const cat = groups[npc.project.category] ? npc.project.category : "teacher";
                     groups[cat].push(npc);
@@ -3703,12 +4239,18 @@
             }
         }
 
-        // 切換華爸校長的下一個變裝造型
+        // 切換華爸校長的下一個變裝造型（若已載入 8 向精靈則保留真 8 向造型，避免重建覆蓋）
         function cyclePrincipalPersona(npc) {
             npc.personaIndex = (npc.personaIndex + 1) % PRINCIPAL_PERSONAS.length;
             const nextPersona = PRINCIPAL_PERSONAS[npc.personaIndex];
-            npc.project.appearance = { ...nextPersona };
             npc.emote = nextPersona.defaultEmote;
+            if (npc.meshObj && (npc.meshObj.spriteMode === "8dir" || npc.meshObj.spriteMode === "8dir-anim")) {
+                if (nextPersona.quote && typeof setNpcThought === "function") {
+                    setNpcThought(npc, nextPersona.quote.slice(0, 14), 120, "#fef3c7");
+                }
+                return;
+            }
+            npc.project.appearance = { ...nextPersona };
 
             const prevPos = npc.meshObj.group.position.clone();
             const prevRotY = npc.meshObj.group.rotation.y;
@@ -3762,11 +4304,10 @@
 
             window.addEventListener("pointerup", () => {
                 if (pointerState.isDown && !pointerState.moved) {
-                    // 1. 優先偵測 npcGroup（專案小人）
-                    const hitNPC = pickNPCUnderPointer();
+                    // 1. 偵測 npcGroup（專案小人）
+                    const hitNPC = (npcGroup && npcGroup.visible) ? pickNPCUnderPointer() : null;
                     if (hitNPC) {
-                        SoundFX.playClick();
-                        openProjectModal(hitNPC.project);
+                        focusAndOpenJrpgDialogue(hitNPC);
                     } else {
                         // 2. 其次偵測 visitorGroup（線上同逛訪客小人）
                         const hitVisitor = pickVisitorUnderPointer();
@@ -3887,7 +4428,7 @@
             propTip.classList.remove("hidden");
         }
 
-        // 統一分派 3D 場景道具彩蛋點擊事件
+        // 統一分派 3D 場景道具彩蛋點擊事件（含 4 大雙向互動機關）
         function handlePropInteraction(interactType) {
             if (interactType === "clock") {
                 triggerSchoolBell();
@@ -3897,13 +4438,120 @@
                 triggerAlcoholLamp();
             } else if (interactType === "prism") {
                 triggerPrismRainbow();
+                npcs.filter(n => n.project.category === "animation").forEach(n => {
+                    n.happyTimer = 50;
+                    setNpcThought(n, "🤩 彩虹光譜!", 95, "#e0f2fe");
+                });
             } else if (interactType === "wishBoard") {
                 SoundFX.playClick();
                 toggleWishModal(true);
             } else if (interactType === "fireworkStage" || interactType === "christmasTree") {
                 triggerCampusFireworkShow(3);
                 openChristmasScratchModal();
+            } else if (interactType === "coffeeMachine") {
+                triggerCoffeeMachineEvent();
+            } else if (interactType === "classroomScreen") {
+                triggerClassroomScreenCycle();
+            } else if (interactType === "stageSpotlight") {
+                triggerStageSpotlightShow();
+            } else if (interactType === "checkinKiosk") {
+                triggerCheckinKioskBeep();
+            } else if (interactType === "crystalFountain") {
+                triggerCrystalFountainEvent();
             }
+        }
+
+        // 💎 機關 5：中央水晶噴泉（濺起星芒水花＋切換水晶魔力光色）
+        let fountainCrystalColorIdx = 0;
+        function triggerCrystalFountainEvent() {
+            SoundFX.playSparkle();
+            const palette = [
+                { color: 0x7dd3fc, emissive: 0x38bdf8, name: "天空青藍" },
+                { color: 0xfde047, emissive: 0xf59e0b, name: "星芒琥珀金" },
+                { color: 0xd8b4fe, emissive: 0xa855f7, name: "魔法紫晶" },
+                { color: 0x6ee7b7, emissive: 0x10b981, name: "翡翠極光" }
+            ];
+            fountainCrystalColorIdx = (fountainCrystalColorIdx + 1) % palette.length;
+            const tone = palette[fountainCrystalColorIdx];
+            if (animatedProps.fountainCrystal) {
+                animatedProps.fountainCrystal.material.color.setHex(tone.color);
+                animatedProps.fountainCrystal.material.emissive.setHex(tone.emissive);
+            }
+            spawn3DParticles(0, 4.6, 4.2, "star", 16);
+            spawn3DParticles(0, 2.2, 4.2, "bubble", 12);
+            npcs.filter(n => n.project.isPrincipal || n.project.isMascot).forEach(n => {
+                n.happyTimer = 50;
+                setNpcThought(n, n.project.isMascot ? "⭐ 哇～好閃!" : "💎 光譜真美!", 95, "#e0f2fe");
+            });
+            showToast(`💎 水晶噴泉切換為【${tone.name}】！`, "✨");
+        }
+
+        // ☕ 機關 1：茶水間咖啡機（冒熱氣＋老師與行政小人跑來喝咖啡並加速 8 秒）
+        function triggerCoffeeMachineEvent() {
+            SoundFX.playPop();
+            spawn3DParticles(9, 4.8, 12.2, "bubble", 14);
+            const candidates = npcs.filter(n => n.project.category === "admin" || n.project.category === "teacher" || n.project.isPrincipal).slice(0, 4);
+            candidates.forEach((npc, idx) => {
+                npc.behaviorState = "coffeeRun";
+                npc.targetX = 8 + (idx % 2) * 3.2;
+                npc.targetZ = 15.2 + Math.floor(idx / 2) * 2.4;
+                setNpcThought(npc, "☕ 咖啡時間!", 130, "#fef3c7");
+            });
+            showToast("☕ 咖啡機熱騰騰煮好囉！附近老師小人跑來續命加速！", "☕");
+        }
+
+        // 🖥️ 機關 2：智慧教室電子大屏（切換座位表／聯絡簿／抽籤 777＋教室小人歡呼）
+        function triggerClassroomScreenCycle() {
+            SoundFX.playSparkle();
+            const ss = animatedProps.smartScreen;
+            if (!ss) return;
+            ss.modeIdx = (ss.modeIdx + 1) % 3;
+            PixelTextures.drawSmartScreen(ss.canvas, ss.modeIdx);
+            ss.texture.needsUpdate = true;
+            const labels = ["🪑 座位表模式", "📋 今日聯絡簿", "🎲 幸運抽籤 777!"];
+            spawn3DParticles(-22, 4.2, 11.4, "star", 12);
+            npcs.filter(n => n.project.category === "teacher").forEach(npc => {
+                npc.happyTimer = 55;
+                npc.behaviorState = "reacting";
+                setNpcThought(npc, ss.modeIdx === 2 ? "🎉 抽中7號!" : "👏 大屏好讚!", 110, "#ffe4e6");
+            });
+            showToast(`🖥️ 智慧教室大屏已切換為【${labels[ss.modeIdx]}】！`, "🖥️");
+        }
+
+        // 🎭 機關 3：魔術舞台聚光燈控台（6 秒燈光秀＋灑紙花＋魔術社小人圍觀）
+        function triggerStageSpotlightShow() {
+            SoundFX.playSparkle();
+            if (animatedProps.stageSpotlights) {
+                animatedProps.stageSpotlights.timer = 360;
+            }
+            spawn3DParticles(22, 6.2, -17.5, "star", 22);
+            if (NEW_YEAR_THEME) {
+                launch3DFirework(22, -20, false);
+            }
+            npcs.filter(n => n.project.category === "interactive" || n.project.isPrincipal).forEach((npc, i) => {
+                npc.targetX = 16 + i * 4;
+                npc.targetZ = -11.5;
+                npc.happyTimer = 70;
+                setNpcThought(npc, "666! 太神啦✨", 130, "#f3e8ff");
+            });
+            showToast("🎭 魔術舞台聚光燈全開！社團夥伴圍觀灑紙花～", "✨");
+        }
+
+        // 📡 機關 4：走廊 QR 打卡簽到站
+        function triggerCheckinKioskBeep() {
+            SoundFX.playPop();
+            spawn3DParticles(5.5, 4.0, 24, "bubble", 10);
+            if (animatedProps.kioskScreen) {
+                animatedProps.kioskScreen.material.emissiveIntensity = 2.0;
+                setTimeout(() => {
+                    if (animatedProps.kioskScreen) animatedProps.kioskScreen.material.emissiveIntensity = 0.75;
+                }, 400);
+            }
+            const nearby = npcs.slice().sort((a, b) => Math.hypot(a.x - 5.5, a.z - 24) - Math.hypot(b.x - 5.5, b.z - 24))[0];
+            if (nearby) {
+                setNpcThought(nearby, "✅ 已簽到!", 110, "#dcfce7");
+            }
+            showToast("📡 嗶！模擬 GPS＋QR Code 秒速完成簽到！", "✅");
         }
 
         function openChristmasScratchModal() {
@@ -3925,6 +4573,10 @@
         function triggerSchoolBell(fromRemote = false, remoteMode = null, remoteBy = "") {
             SoundFX.playBell();
             spawn3DParticles(0, 22, -26.5, "star", 12);
+            // 全校角色瞬間轉頭看向鐘樓！
+            npcs.forEach(npc => {
+                npc.facingYaw = Math.atan2(0 - npc.x, -34 - npc.z);
+            });
             if (NEW_YEAR_THEME) {
                 launch3DFirework(-10, -24, false);
                 setTimeout(() => launch3DFirework(10, -24, false), 220);
@@ -4034,23 +4686,32 @@
             showToast(trivia, "🌈");
         }
 
-        // 【彩蛋 1-4】一鍵切換「校園日夜模式」('day' -> 'sunset' -> 'night')
+        // 【A/B 雙模式一鍵切換】☀️ 陽光晴日 ('day') ↔ 🌙 紫金暮色點燈 ('twilight')
         function applyDayNightMode(targetMode, silent = false) {
-            sceneLighting.mode = targetMode;
+            const normalized = (targetMode === "day") ? "day" : "twilight";
+            sceneLighting.mode = normalized;
+            try { window.localStorage.setItem("huaba_campus_time_mode", normalized); } catch (_e) { }
 
             const iconEl = document.getElementById("dayNightIcon");
             const textEl = document.getElementById("dayNightText");
             const btnEl = document.getElementById("dayNightBtn");
 
-            if (sceneLighting.mode === "day") {
-                scene.background.setHex(CHRISTMAS_THEME ? 0xbae6fd : 0x93c5fd);
-                scene.fog.color.setHex(CHRISTMAS_THEME ? 0xbae6fd : 0x93c5fd);
-                sceneLighting.hemiLight.intensity = 0.78;
-                sceneLighting.dirLight.color.setHex(0xfffbeb);
-                sceneLighting.dirLight.intensity = 0.85;
+            if (normalized === "day") {
+                scene.background.setHex(0x88ccff);
+                scene.fog.color.setHex(0x88ccff);
+                sceneLighting.hemiLight.color.setHex(0xffffff);
+                sceneLighting.hemiLight.groundColor.setHex(0x64748b);
+                sceneLighting.hemiLight.intensity = 0.90;
+                sceneLighting.dirLight.color.setHex(0xfff4d6);
+                sceneLighting.dirLight.intensity = 0.96;
                 if (sceneLighting.starField) sceneLighting.starField.visible = false;
+                if (animatedProps.fireflyGroup) animatedProps.fireflyGroup.visible = false;
                 sceneLighting.windows.forEach(w => {
-                    w.material.color.setHex(0x38bdf8);
+                    if (sceneLighting.windowDayTex) {
+                        w.material.map = sceneLighting.windowDayTex;
+                        w.material.needsUpdate = true;
+                    }
+                    w.material.color.setHex(0xffffff);
                     w.material.emissive.setHex(0x000000);
                     w.material.emissiveIntensity = 0;
                 });
@@ -4059,66 +4720,70 @@
                 });
                 sceneLighting.streetLamps.forEach(l => {
                     l.bulb.material.emissiveIntensity = 0.1;
-                    l.light.intensity = 0;
+                    if (l.light) l.light.intensity = 0;
+                    if (l.halo) {
+                        l.halo.visible = false;
+                        l.halo.material.opacity = 0.78;
+                    }
                 });
                 if (iconEl) iconEl.textContent = "☀️";
-                if (textEl) textEl.textContent = CHRISTMAS_THEME ? "雪日" : "白天";
-                if (btnEl) btnEl.className = "pixel-btn bg-sky-300 hover:bg-sky-200 text-slate-900 px-2.5 py-2 text-xs md:text-sm font-bold flex items-center gap-1";
-                if (!silent) showToast("☀️ 切換為【朝氣白天模式】：晴朗藍天與柔和日照", "☀️");
-            } else if (sceneLighting.mode === "sunset") {
-                scene.background.setHex(0xfb923c);
-                scene.fog.color.setHex(0xfb923c);
-                sceneLighting.hemiLight.intensity = 0.55;
-                sceneLighting.dirLight.color.setHex(0xfdba74);
-                sceneLighting.dirLight.intensity = 0.75;
-                if (sceneLighting.starField) sceneLighting.starField.visible = false;
-                sceneLighting.windows.forEach(w => {
-                    w.material.color.setHex(0xfed7aa);
-                    w.material.emissive.setHex(0xf97316);
-                    w.material.emissiveIntensity = 0.55;
-                });
-                sceneLighting.emissives.forEach(item => {
-                    item.mesh.material.emissiveIntensity = (item.dayIntensity + item.nightIntensity) * 0.5;
-                });
-                sceneLighting.streetLamps.forEach(l => {
-                    l.bulb.material.emissiveIntensity = 0.65;
-                    l.light.intensity = 0.45;
-                });
-                if (iconEl) iconEl.textContent = "🌅";
-                if (textEl) textEl.textContent = "黃昏";
-                if (btnEl) btnEl.className = "pixel-btn bg-amber-400 hover:bg-amber-300 text-slate-900 px-2.5 py-2 text-xs md:text-sm font-bold flex items-center gap-1";
-                if (!silent) showToast("🌅 切換為【放學黃昏模式】：暖橘夕陽映照校園窗格", "🌅");
+                if (textEl) textEl.textContent = "陽光晴日";
+                if (btnEl) btnEl.className = "pixel-btn bg-sky-300 hover:bg-sky-200 text-slate-900 px-2.5 py-1 text-xs font-bold flex items-center gap-1";
+                if (!silent) showToast("☀️ 已切換為【方案 A：陽光晴日模式】", "☀️");
             } else {
-                scene.background.setHex(CHRISTMAS_THEME ? 0x0b1530 : 0x0f172a);
-                scene.fog.color.setHex(CHRISTMAS_THEME ? 0x0b1530 : 0x0f172a);
-                sceneLighting.hemiLight.intensity = CHRISTMAS_THEME ? 0.42 : 0.25;
-                sceneLighting.dirLight.color.setHex(CHRISTMAS_THEME ? 0x93c5fd : 0x818cf8);
-                sceneLighting.dirLight.intensity = CHRISTMAS_THEME ? 0.52 : 0.35;
+                scene.background.setHex(0x0e1430);
+                scene.fog.color.setHex(0x0e1430);
+                sceneLighting.hemiLight.color.setHex(0x7c8cf8);
+                sceneLighting.hemiLight.groundColor.setHex(0x1e1b4b);
+                sceneLighting.hemiLight.intensity = 0.36;
+                sceneLighting.dirLight.color.setHex(0x8ea2ff);
+                sceneLighting.dirLight.intensity = 0.34;
                 if (sceneLighting.starField) sceneLighting.starField.visible = true;
+                if (animatedProps.fireflyGroup) animatedProps.fireflyGroup.visible = true;
                 sceneLighting.windows.forEach(w => {
-                    w.material.color.setHex(0xfef08a);
-                    w.material.emissive.setHex(0xfacc15);
+                    if (sceneLighting.windowNightTex) {
+                        w.material.map = sceneLighting.windowNightTex;
+                        w.material.needsUpdate = true;
+                    }
+                    w.material.color.setHex(0xffffff);
+                    w.material.emissive.setHex(0xfbbf24);
                     w.material.emissiveIntensity = 1.05;
                 });
                 sceneLighting.emissives.forEach(item => {
                     item.mesh.material.emissiveIntensity = item.nightIntensity;
                 });
                 sceneLighting.streetLamps.forEach(l => {
-                    l.bulb.material.emissiveIntensity = 1.25;
-                    l.light.intensity = 1.25;
+                    l.bulb.material.emissiveIntensity = 1.5;
+                    if (l.light) {
+                        l.light.intensity = 2.0;
+                        l.light.distance = 36;
+                    }
+                    if (l.halo) {
+                        l.halo.visible = true;
+                        l.halo.material.opacity = 0.92;
+                    }
                 });
-                if (iconEl) iconEl.textContent = NEW_YEAR_THEME ? "🎆" : "🌙";
-                if (textEl) textEl.textContent = NEW_YEAR_THEME ? "煙火夜" : "夜間";
-                if (btnEl) btnEl.className = "pixel-btn bg-indigo-900 hover:bg-indigo-800 text-amber-200 px-2.5 py-2 text-xs md:text-sm font-bold flex items-center gap-1";
-                if (!silent) showToast(NEW_YEAR_THEME ? "🎆 切換為【2027 新年煙火夜】：跨年煙火綻放、喜慶紅燈籠與璀璨星空！" : "🌙 切換為【星空夜景模式】：校園路燈、實驗燒杯與大樓燈火通明！", "🌟");
+                if (iconEl) iconEl.textContent = "🌙";
+                if (textEl) textEl.textContent = "紫金暮色";
+                if (btnEl) btnEl.className = "pixel-btn bg-indigo-900 hover:bg-indigo-800 text-amber-200 px-2.5 py-1 text-xs font-bold flex items-center gap-1";
+                if (!silent) showToast("🌙 已切換為【方案 B：紫金暮色點燈模式】", "✨");
             }
+            updateSpriteDayNightTint();
+        }
+
+        function updateSpriteDayNightTint() {
+            const tint = sceneLighting.mode === "day" ? 0xffffff : 0xeef2ff;
+            npcs.forEach(npc => {
+                if (npc.meshObj && npc.meshObj.spriteMat) npc.meshObj.spriteMat.color.setHex(tint);
+            });
+            visitorNpcs.forEach(vNpc => {
+                if (vNpc.meshObj && vNpc.meshObj.spriteMat) vNpc.meshObj.spriteMat.color.setHex(tint);
+            });
         }
 
         function cycleDayNightMode() {
             SoundFX.playClick();
-            const order = ["day", "sunset", "night"];
-            const nextIdx = (order.indexOf(sceneLighting.mode) + 1) % order.length;
-            applyDayNightMode(order[nextIdx], false);
+            applyDayNightMode(sceneLighting.mode === "day" ? "twilight" : "day", false);
         }
 
         // 更新滑鼠懸停小人時的像素氣泡預覽卡片
@@ -4163,12 +4828,57 @@
 
         // 主動畫迴圈（3D 畫布移出視窗、切換分頁或列表模式時自動省電暫停算圖）
         let isCampusInViewport = true;
+        let lastAnimTimestamp = performance.now();
         function animateCampus() {
             requestAnimationFrame(animateCampus);
+            const nowMs = performance.now();
+            const dt = Math.min(0.1, (nowMs - lastAnimTimestamp) / 1000);
+            lastAnimTimestamp = nowMs;
             if (document.visibilityState === "hidden" || currentViewMode === "list" || !isCampusInViewport) {
                 return;
             }
             const elapsed = clock.getElapsedTime();
+
+            // 更新 10 秒小遊戲倒數（已移除小遊戲）
+
+            // 更新中央水晶噴泉與水波
+            if (animatedProps.fountainCrystal) {
+                animatedProps.fountainCrystal.rotation.y = elapsed * 1.1;
+                animatedProps.fountainCrystal.position.y = 4.35 + Math.sin(elapsed * 2.2) * 0.25;
+            }
+            if (animatedProps.fountainWater) {
+                animatedProps.fountainWater.offset.x = (elapsed * 0.08) % 1;
+                animatedProps.fountainWater.offset.y = (elapsed * 0.05) % 1;
+            }
+            if (animatedProps.fireflyGroup && animatedProps.fireflyGroup.visible && Array.isArray(animatedProps.fireflies)) {
+                animatedProps.fireflies.forEach(ff => {
+                    ff.mesh.position.x = ff.bx + Math.sin(elapsed * ff.spd + ff.phase) * 1.8;
+                    ff.mesh.position.y = ff.by + Math.sin(elapsed * ff.spd * 1.4 + ff.phase) * 0.7;
+                    ff.mesh.position.z = ff.bz + Math.cos(elapsed * ff.spd * 0.8 + ff.phase) * 1.5;
+                    const pulse = 0.55 + Math.sin(elapsed * 3.5 + ff.phase) * 0.45;
+                    ff.mesh.scale.set(pulse, pulse, pulse);
+                });
+            }
+
+            // 更新魔術舞台聚光燈秀
+            if (animatedProps.stageSpotlights && animatedProps.stageSpotlights.timer > 0) {
+                animatedProps.stageSpotlights.timer--;
+                const [cL, cR] = animatedProps.stageSpotlights.cones;
+                const active = animatedProps.stageSpotlights.timer > 0;
+                const colors = [0xa855f7, 0xfacc15, 0x38bdf8, 0xf43f5e];
+                if (active) {
+                    cL.material.opacity = 0.24 + Math.sin(elapsed * 8) * 0.08;
+                    cR.material.opacity = 0.24 + Math.cos(elapsed * 8) * 0.08;
+                    cL.rotation.z = 0.25 + Math.sin(elapsed * 3) * 0.2;
+                    cR.rotation.z = -0.25 - Math.cos(elapsed * 3) * 0.2;
+                    const ci = Math.floor(elapsed * 3) % colors.length;
+                    cL.material.color.setHex(colors[ci]);
+                    cR.material.color.setHex(colors[(ci + 1) % colors.length]);
+                } else {
+                    cL.material.opacity = 0;
+                    cR.material.opacity = 0;
+                }
+            }
 
             const lerp = 0.1;
             camOrbit.theta += (camOrbit.goalTheta - camOrbit.theta) * lerp;
@@ -4346,14 +5056,17 @@
             hoveredProp = hitProp;
             updatePropTooltip(hoveredProp);
 
-            // 更新線上同逛訪客 3D 小人漫步動畫與互動表情氣泡
+            // 更新線上同逛訪客 HD-2D 像素精靈漫步動畫與互動表情氣泡
             visitorNpcs.forEach(vNpc => {
-                const { group, leftLeg, rightLeg, leftArm, rightArm, emoteSprite } = vNpc.meshObj;
+                const { group, spriteMesh, setSpriteFrame, emoteSprite, footRing } = vNpc.meshObj;
+                const camToVisitorYaw = Math.atan2(camera.position.x - vNpc.x, camera.position.z - vNpc.z);
+                group.rotation.y = 0;
+                if (spriteMesh) spriteMesh.rotation.y = camToVisitorYaw;
 
                 if (emoteSprite && emoteSprite.visible) {
                     if (vNpc.emoteTimer > 0) {
                         vNpc.emoteTimer--;
-                        emoteSprite.position.y = 7.6 + Math.sin(elapsed * 6) * 0.22;
+                        emoteSprite.position.y = (vNpc.meshObj.spriteH || 5.75) + 3.0 + Math.sin(elapsed * 6) * 0.22;
                     } else {
                         emoteSprite.visible = false;
                     }
@@ -4361,26 +5074,25 @@
 
                 if (vNpc.isSelf && isFollowingSelfVisitor) {
                     camOrbit.goalTargetX = vNpc.x;
-                    camOrbit.goalTargetY = 2.6;
+                    camOrbit.goalTargetY = 2.8;
                     camOrbit.goalTargetZ = vNpc.z;
                 }
 
                 if (vNpc.happyTimer > 0) {
                     vNpc.happyTimer--;
-                    group.rotation.y += 0.24;
+                    if (setSpriteFrame) setSpriteFrame("south", Math.floor(elapsed * 8) % 2 + 1);
                     group.position.y = 0.4 + Math.abs(Math.sin(vNpc.happyTimer * 0.28)) * 1.1;
-                    leftArm.rotation.x = -2.4;
-                    rightArm.rotation.x = -2.4;
                     return;
                 }
                 if (hoveredVisitor === vNpc && !isFollowingSelfVisitor) {
-                    group.rotation.y = Math.atan2(camera.position.x - vNpc.x, camera.position.z - vNpc.z);
-                    leftLeg.rotation.x = 0;
-                    rightLeg.rotation.x = 0;
-                    rightArm.rotation.x = -2.3 + Math.sin(elapsed * 10) * 0.35;
-                    leftArm.rotation.x = 0;
+                    if (setSpriteFrame) setSpriteFrame("south", 0);
+                    if (footRing) footRing.scale.set(1.22, 1.22, 1);
+                    group.position.y = 0.4 + Math.abs(Math.sin(elapsed * 6)) * 0.22;
                     return;
+                } else if (footRing) {
+                    footRing.scale.set(1, 1, 1);
                 }
+
                 const dx = vNpc.targetX - vNpc.x;
                 const dz = vNpc.targetZ - vNpc.z;
                 const dist = Math.hypot(dx, dz);
@@ -4390,18 +5102,14 @@
                     vNpc.z += (dz / dist) * moveSpd;
                     vNpc.animFrame += moveSpd * 1.5;
                     group.position.set(vNpc.x, 0.4 + Math.abs(Math.sin(vNpc.animFrame)) * 0.14, vNpc.z);
-                    group.rotation.y = Math.atan2(dx, dz);
-                    const swing = Math.sin(vNpc.animFrame) * 0.6;
-                    leftLeg.rotation.x = swing;
-                    rightLeg.rotation.x = -swing;
-                    leftArm.rotation.x = -swing * 0.7;
-                    rightArm.rotation.x = swing * 0.7;
+                    if (setSpriteFrame) {
+                        const dir = PixelSprites.computeSpriteDirection(Math.atan2(dx, dz), camToVisitorYaw);
+                        const walkFrame = (Math.floor(vNpc.animFrame * 0.85) % 2) + 1;
+                        setSpriteFrame(dir, walkFrame);
+                    }
                 } else {
                     group.position.set(vNpc.x, 0.4, vNpc.z);
-                    leftLeg.rotation.x = 0;
-                    rightLeg.rotation.x = 0;
-                    leftArm.rotation.x = 0;
-                    rightArm.rotation.x = 0;
+                    if (setSpriteFrame) setSpriteFrame("south", 0);
 
                     if (vNpc.isSelf && vNpc.arrivedSpotPending) {
                         vNpc.arrivedSpotPending = false;
@@ -4423,6 +5131,34 @@
                 }
             });
 
+            // 偶發「小人聊天」偵測（距離 < 4.8、非點名狀態）
+            if (!isRollCallActive) {
+                for (let i = 0; i < npcs.length; i++) {
+                    const a = npcs[i];
+                    if (a.chatCooldown > 0) a.chatCooldown--;
+                    if (a.behaviorState !== "walking" || a.chatCooldown > 0 || a.happyTimer > 0) continue;
+                    for (let j = i + 1; j < npcs.length; j++) {
+                        const b = npcs[j];
+                        if (b.behaviorState !== "walking" || b.chatCooldown > 0 || b.happyTimer > 0) continue;
+                        if (Math.hypot(a.x - b.x, a.z - b.z) < 4.8 && Math.random() < 0.02) {
+                            const chatPairs = [["☕ 喝杯咖啡?", "💡 好點子!"], ["❓ 題目搞定?", "✨ 超順利!"], ["🎉 今天好熱鬧", "👏 讚啦!"], ["📚 新工具酷耶", "🚀 免費免裝!"]];
+                            const pair = chatPairs[Math.floor(Math.random() * chatPairs.length)];
+                            a.behaviorState = "chatting";
+                            b.behaviorState = "chatting";
+                            a.facingYaw = Math.atan2(b.x - a.x, b.z - a.z);
+                            b.facingYaw = Math.atan2(a.x - b.x, a.z - b.z);
+                            a.chatTimer = 140;
+                            b.chatTimer = 140;
+                            a.chatCooldown = 480;
+                            b.chatCooldown = 480;
+                            setNpcThought(a, pair[0], 130, "#e0f2fe");
+                            setNpcThought(b, pair[1], 130, "#fef3c7");
+                            break;
+                        }
+                    }
+                }
+            }
+
             npcs.forEach(npc => {
                 npc.isHovered = (hoveredNPC === npc);
 
@@ -4434,32 +5170,133 @@
                     }
                 }
 
-                const { group, leftLeg, rightLeg, leftArm, rightArm, crownMesh } = npc.meshObj;
+                const { group, spriteMesh, setSpriteFrame, footRing, labelSprite, thoughtSprite, crownMesh, spriteH, spriteMode } = npc.meshObj;
+                const camToNpcYaw = Math.atan2(camera.position.x - npc.x, camera.position.z - npc.z);
+                group.rotation.y = 0;
+                if (spriteMesh) spriteMesh.rotation.y = camToNpcYaw;
+
+                const is8Dir = spriteMode === "8dir" || spriteMode === "8dir-anim";
+                const resolveDir = (yaw) => is8Dir
+                    ? PixelSprites.computeSpriteDirection8(yaw, camToNpcYaw)
+                    : PixelSprites.computeSpriteDirection(yaw, camToNpcYaw);
+                const applyDirFrame = (yaw, frameIdx) => {
+                    if (setSpriteFrame) setSpriteFrame(resolveDir(yaw), frameIdx);
+                };
+
+                // 工作／互動氣泡倒數
+                if (npc.thoughtTimer > 0) {
+                    npc.thoughtTimer--;
+                    if (thoughtSprite && thoughtSprite.visible) {
+                        thoughtSprite.position.y = (spriteH || 6.3) + 2.25 + Math.sin(elapsed * 5) * 0.14;
+                    }
+                } else if (thoughtSprite && thoughtSprite.visible) {
+                    thoughtSprite.visible = false;
+                }
+
+                if (npc.coffeeBoostTimer > 0) npc.coffeeBoostTimer--;
+                if (npc.kioskCooldown > 0) npc.kioskCooldown--;
 
                 // 若為 Top 3 人氣小人，旋轉頭頂金色皇冠
                 if (crownMesh && crownMesh.visible) {
                     crownMesh.rotation.y = elapsed * 2.2;
-                    crownMesh.position.y = 4.95 + Math.sin(elapsed * 4) * 0.12;
+                    crownMesh.position.y = (spriteH || 6.3) + 0.35 + Math.sin(elapsed * 4) * 0.12;
                 }
 
-                // 按下「❤️ 實用推推」後的小人開心原地轉圈跳躍動畫 (約 1.5 秒)
+                // 名牌 Hover 放大與腳底光環高亮
+                if (labelSprite && labelSprite.userData.baseScaleX) {
+                    const mult = npc.isHovered ? 1.18 : 1.0;
+                    labelSprite.scale.set(labelSprite.userData.baseScaleX * mult, labelSprite.userData.baseScaleY * mult, 1);
+                }
+                if (footRing) {
+                    const ringMult = npc.isHovered ? 1.24 : 1.0;
+                    footRing.scale.set(ringMult, ringMult, 1);
+                    footRing.material.opacity = npc.isHovered ? 0.95 : ((npc.project.isPrincipal || npc.project.isMascot) ? 0.85 : 0.52);
+                }
+
+                // 經過走廊 QR 打卡機 (5.5, 24) 自動「嗶！」已簽到
+                if (npc.kioskCooldown <= 0 && Math.hypot(npc.x - 5.5, npc.z - 24) < 3.4) {
+                    npc.kioskCooldown = 600;
+                    setNpcThought(npc, "✅ 已簽到!", 90, "#dcfce7");
+                    spawn3DParticles(5.5, 3.8, 24, "bubble", 6);
+                }
+
+                // 復位微搖擺傾角
+                if (spriteMesh) spriteMesh.rotation.z = 0;
+
+                // 按下「❤️ 實用推推」、對話互動或機關互動後的開心跳躍動作
                 if (npc.happyTimer > 0) {
                     npc.happyTimer--;
-                    group.rotation.y += 0.26;
-                    group.position.y = 0.4 + Math.abs(Math.sin(npc.happyTimer * 0.25)) * 1.35;
-                    leftArm.rotation.x = -2.6;
-                    rightArm.rotation.x = -2.6;
+                    applyDirFrame(npc.facingYaw, (Math.floor(elapsed * 8) % 2) + 3);
+                    group.position.y = 0.4 + Math.abs(Math.sin(npc.happyTimer * 0.25)) * 1.15;
                     return;
                 }
 
                 if (npc.isHovered) {
-                    const angleToCam = Math.atan2(camera.position.x - npc.x, camera.position.z - npc.z);
-                    group.rotation.y = angleToCam;
-                    leftLeg.rotation.x = 0;
-                    rightLeg.rotation.x = 0;
-                    rightArm.rotation.x = -2.4 + Math.sin(elapsed * 10) * 0.35;
-                    leftArm.rotation.x = 0;
-                    group.position.y = 0.4 + Math.abs(Math.sin(elapsed * 6)) * 0.25;
+                    applyDirFrame(npc.facingYaw, (Math.floor(elapsed * 4) % 2) + 3);
+                    group.position.y = 0.4 + Math.abs(Math.sin(elapsed * 6)) * 0.22;
+                    return;
+                }
+
+                // 聊天停步互看（依實際 facingYaw 自動切換 8 向面對彼此）
+                if (npc.behaviorState === "chatting") {
+                    npc.chatTimer--;
+                    applyDirFrame(npc.facingYaw, 0);
+                    group.position.y = 0.4 + Math.abs(Math.sin(elapsed * 4 + npc.animFrame)) * 0.08;
+                    if (npc.chatTimer <= 0) {
+                        npc.behaviorState = "walking";
+                        pickNewTargetForNPC(npc);
+                    }
+                    return;
+                }
+
+                // 專屬工作動作狀態（保留真實 facingYaw 8 向視角＋程式呼吸微動態＋粒子特效）
+                if (npc.behaviorState === "working" && !isRollCallActive) {
+                    npc.workTimer--;
+                    const prof = PixelSprites.resolveProfile(npc.project);
+                    const bType = prof.behaviorType || "wander";
+                    const idleBreath = 1 + Math.sin(elapsed * 3.4 + npc.animFrame) * 0.025;
+                    if (spriteMesh) spriteMesh.scale.set(1, idleBreath, 1);
+
+                    if (bType === "class_bot") {
+                        const wakeCycle = npc.workTimer % 120;
+                        if (wakeCycle < 26) {
+                            applyDirFrame(npc.facingYaw, 4);
+                            group.position.set(npc.x, 0.4 + Math.sin((wakeCycle / 26) * Math.PI) * 2.2, npc.z);
+                            if (wakeCycle === 25) setNpcThought(npc, "✅ 0.3秒秒回!", 65, "#dcfce7");
+                        } else {
+                            applyDirFrame(npc.facingYaw, 0);
+                            group.position.set(npc.x, 0.4 + Math.sin(elapsed * 2) * 0.05, npc.z);
+                        }
+                    } else if (bType === "stage_gamer") {
+                        applyDirFrame(npc.facingYaw, (Math.floor(elapsed * 6) % 2) + 3);
+                        const sway = Math.sin(elapsed * 9 + npc.animFrame) * 0.55;
+                        group.position.set(npc.x + sway, 0.4 + Math.abs(Math.sin(elapsed * 9)) * 0.45, npc.z);
+                    } else if (bType === "lab_magnet" || bType === "office_timer") {
+                        applyDirFrame(npc.facingYaw, (Math.floor(elapsed * 7) % 2) + 3);
+                        group.position.set(npc.x + Math.sin(elapsed * 28) * 0.14, 0.4 + Math.abs(Math.sin(elapsed * 6)) * 0.22, npc.z);
+                    } else {
+                        applyDirFrame(npc.facingYaw, (Math.floor(elapsed * 4.2) % 2) + 3);
+                        group.position.set(npc.x, 0.4 + Math.abs(Math.sin(elapsed * 5 + npc.animFrame)) * 0.16, npc.z);
+                    }
+
+                    if (npc.workTimer % 48 === 1) {
+                        if (bType === "lab_track") {
+                            spawn3DParticles(npc.x + 1.2, 4.2, npc.z, "star", 5);
+                        } else if (bType === "class_scan") {
+                            spawn3DParticles(npc.x + 0.8, 3.8, npc.z, "bubble", 4);
+                        } else if (bType === "stage_show" || bType === "class_maker" || bType === "patrol" || bType === "mascot_plaza") {
+                            spawn3DParticles(npc.x, 5.2, npc.z, "star", 6);
+                        } else if (Math.random() < 0.65) {
+                            spawn3DParticles(npc.x, 4.6, npc.z, npc.project.category === "animation" ? "bubble" : "star", 4);
+                        }
+                    }
+
+                    if (npc.workTimer <= 0) {
+                        if (spriteMesh) spriteMesh.scale.set(1, 1, 1);
+                        npc.behaviorState = "walking";
+                        npc.waitTimer = 10;
+                        pickNewTargetForNPC(npc);
+                    }
                     return;
                 }
 
@@ -4468,34 +5305,58 @@
                 const dist = Math.hypot(dx, dz);
 
                 if (dist > 0.35) {
-                    const moveSpeed = (isRollCallActive || schoolBellMode === "recess") ? npc.speed * 2.1 : npc.speed;
+                    const coffeeMult = npc.coffeeBoostTimer > 0 ? 1.5 : 1.0;
+                    const runMult = npc.behaviorState === "coffeeRun" ? 1.7 : 1.0;
+                    const moveSpeed = ((isRollCallActive || schoolBellMode === "recess") ? npc.speed * 2.1 : npc.speed) * coffeeMult * runMult;
                     npc.x += (dx / dist) * moveSpeed;
                     npc.z += (dz / dist) * moveSpeed;
+                    npc.facingYaw = Math.atan2(dx, dz);
                     npc.animFrame += moveSpeed * 1.45;
 
-                    const jumpAmp = schoolBellMode === "recess" ? 0.32 : 0.14;
-                    group.position.set(npc.x, 0.4 + Math.abs(Math.sin(npc.animFrame)) * jumpAmp, npc.z);
-                    group.rotation.y = Math.atan2(dx, dz);
-
-                    const swing = Math.sin(npc.animFrame) * 0.65;
-                    leftLeg.rotation.x = swing;
-                    rightLeg.rotation.x = -swing;
-                    leftArm.rotation.x = -swing * 0.7;
-                    rightArm.rotation.x = swing * 0.7;
+                    const jumpAmp = schoolBellMode === "recess" ? 0.36 : 0.22;
+                    group.position.set(npc.x, 0.4 + Math.abs(Math.sin(npc.animFrame * 1.2)) * jumpAmp, npc.z);
+                    if (spriteMesh) {
+                        spriteMesh.rotation.z = Math.sin(npc.animFrame * 1.2) * 0.055;
+                        spriteMesh.scale.set(1, 1, 1);
+                    }
+                    applyDirFrame(npc.facingYaw, (Math.floor(npc.animFrame * 0.85) % 2) + 1);
                 } else {
                     group.position.set(npc.x, 0.4, npc.z);
-                    leftLeg.rotation.x = 0;
-                    rightLeg.rotation.x = 0;
-                    leftArm.rotation.x = 0;
-                    rightArm.rotation.x = 0;
+                    if (spriteMesh) {
+                        spriteMesh.rotation.z = 0;
+                        spriteMesh.scale.set(1, 1 + Math.sin(elapsed * 3.0 + npc.animFrame) * 0.02, 1);
+                    }
+                    if (npc.behaviorState === "coffeeRun") {
+                        npc.behaviorState = "working";
+                        npc.workTimer = 90;
+                        npc.coffeeBoostTimer = 480; // 8 秒咖啡加速
+                        setNpcThought(npc, "⚡ 充飽電加速!", 110, "#fef08a");
+                        spawn3DParticles(npc.x, 4.5, npc.z, "star", 6);
+                        return;
+                    }
+                    applyDirFrame(npc.facingYaw, 0);
 
-                    if (isRollCallActive) {
-                        group.rotation.y = 0;
-                    } else {
+                    if (!isRollCallActive) {
                         npc.waitTimer--;
                         if (npc.waitTimer <= 0) {
-                            npc.waitTimer = schoolBellMode === "recess" ? (20 + Math.floor(Math.random() * 45)) : (60 + Math.floor(Math.random() * 140));
-                            pickNewTargetForNPC(npc);
+                            // 70% 機率原地進入專屬工作動作劇本，確保全校任何一秒都很熱鬧
+                            if (Math.random() < 0.70 && schoolBellMode !== "recess") {
+                                const prof = PixelSprites.resolveProfile(npc.project);
+                                npc.behaviorState = "working";
+                                npc.workTimer = 160 + Math.floor(Math.random() * 110);
+                                const activeBubbles = npcs.filter(n => n.thoughtTimer > 0).length;
+                                if (activeBubbles < 6 && Array.isArray(prof.workBubbles) && prof.workBubbles.length > 0) {
+                                    const line = prof.workBubbles[Math.floor(Math.random() * prof.workBubbles.length)];
+                                    setNpcThought(npc, line, Math.min(npc.workTimer, 130), "#fffbeb");
+                                }
+                                if (npc.project.isPrincipal && Math.random() < 0.45) {
+                                    if (npc.x < 0 && npc.z < 6) triggerAlcoholLamp();
+                                    else if (npc.x > 6 && npc.z < 6 && NEW_YEAR_THEME) launch3DFirework(22, -20, false);
+                                }
+                            } else {
+                                npc.waitTimer = schoolBellMode === "recess" ? (15 + Math.floor(Math.random() * 35)) : (25 + Math.floor(Math.random() * 65));
+                                pickNewTargetForNPC(npc);
+                            }
                         }
                     }
                 }
@@ -4520,11 +5381,11 @@
         function resetCamera() {
             exitVisitorFollowMode(true);
             camOrbit.goalTheta = 0.0;
-            camOrbit.goalPhi = 0.88;
-            camOrbit.goalRadius = 78;
+            camOrbit.goalPhi = 1.04;
+            camOrbit.goalRadius = 82;
             camOrbit.goalTargetX = 0;
-            camOrbit.goalTargetY = 2;
-            camOrbit.goalTargetZ = 2;
+            camOrbit.goalTargetY = 7.5;
+            camOrbit.goalTargetZ = -3.0;
         }
 
         function zoomCamera(factor) {
@@ -4719,7 +5580,11 @@
             actx.clearRect(0, 0, avatarCanvas.width, avatarCanvas.height);
             actx.fillStyle = `#${zone.floorHex.toString(16).padStart(6, "0")}`;
             actx.fillRect(0, 0, avatarCanvas.width, avatarCanvas.height);
-            draw2DAvatarPortrait(actx, 36, 54, 1.15, proj.appearance || {}, proj.isPrincipal);
+            if (typeof PixelSprites !== "undefined" && PixelSprites.drawPortrait) {
+                PixelSprites.drawPortrait(actx, proj, avatarCanvas.width / 2, avatarCanvas.height / 2 + 2, 64);
+            } else {
+                draw2DAvatarPortrait(actx, 36, 54, 1.15, proj.appearance || {}, proj.isPrincipal);
+            }
 
             updateModalLikeUI(proj.id);
             updateModalShareButtonUI();
@@ -5758,12 +6623,155 @@
             if (typeof toggleRosterModal === "function") {
                 toggleRosterModal(true);
             }
-            if (typeof switchRosterTab === "function") {
-                switchRosterTab("updates");
-            }
+                if (typeof switchRosterTab === "function") {
+                    switchRosterTab("updates");
+                }
         }
 
         // 啟動入口網站（雙模架構：先渲染 3D 校園與快取，同步偵測 LINE LIFF 後拉取雲端資料）
+        let currentJrpgProject = null;
+        let jrpgTypeTimer = null;
+
+        function focusAndOpenJrpgDialogue(npc) {
+            if (!npc || !npc.project) return;
+            SoundFX.playPop();
+            exitVisitorFollowMode(true);
+            npc.facingYaw = Math.atan2(camera.position.x - npc.x, camera.position.z - npc.z);
+            npc.happyTimer = 55;
+            if (npc.project.isMascot) {
+                spawn3DParticles(npc.x, 4.8, npc.z, "star", 18);
+            } else {
+                spawn3DParticles(npc.x, 4.5, npc.z, "star", 8);
+            }
+            camOrbit.goalTargetX = npc.x;
+            camOrbit.goalTargetY = 3.2;
+            camOrbit.goalTargetZ = npc.z;
+            camOrbit.goalRadius = Math.min(camOrbit.goalRadius, 36);
+            openJrpgDialogue(npc.project);
+        }
+
+        function openJrpgDialogue(proj) {
+            currentJrpgProject = proj;
+            const box = document.getElementById("jrpgDialogueBox");
+            if (!box) return;
+
+            const zone = CAMPUS_ZONES[proj.category] || CAMPUS_ZONES.teacher;
+            const nameEl = document.getElementById("jrpgSpeakerName");
+            const badgeEl = document.getElementById("jrpgSpeakerBadge");
+            const textEl = document.getElementById("jrpgDialogueText");
+            const primaryBtn = document.getElementById("jrpgPrimaryBtn");
+            const imgEl = document.getElementById("jrpgPortraitImg");
+            const cvsEl = document.getElementById("jrpgPortraitCanvas");
+
+            if (nameEl) nameEl.textContent = proj.title;
+            if (badgeEl) {
+                badgeEl.textContent = proj.isPrincipal ? "🎩 校長" : (proj.isMascot ? "⭐ 數位魔法總管" : zone.name);
+            }
+
+            // 優先顯示高精細 RPG 半身立繪 PNG，其餘角色降級為內建 Canvas 立繪
+            const portraitUrl = (typeof PixelSprites !== "undefined" && PixelSprites.getExternalPortraitUrl)
+                ? PixelSprites.getExternalPortraitUrl(proj.id, "./sprites")
+                : "";
+            if (portraitUrl && imgEl && cvsEl) {
+                cvsEl.classList.add("hidden");
+                imgEl.alt = proj.title;
+                imgEl.src = portraitUrl;
+                imgEl.classList.remove("hidden");
+            } else if (cvsEl && imgEl) {
+                imgEl.classList.add("hidden");
+                const cctx = cvsEl.getContext("2d");
+                cctx.clearRect(0, 0, cvsEl.width, cvsEl.height);
+                cctx.imageSmoothingEnabled = false;
+                if (typeof PixelSprites !== "undefined" && PixelSprites.drawPortrait) {
+                    PixelSprites.drawPortrait(cctx, proj, 48, 52, 82);
+                }
+                cvsEl.classList.remove("hidden");
+            }
+
+            // 主按鈕（華爸/小Mu 導向 LINE Bot，其餘導向工具網站）
+            if (primaryBtn) {
+                if (proj.isPrincipal || proj.isMascot) {
+                    primaryBtn.href = "https://line.me/R/ti/p/@386strll";
+                    primaryBtn.innerHTML = "<span>💬 開啟 LINE @386strll</span>";
+                } else if (proj.demoUrl) {
+                    primaryBtn.href = proj.demoUrl;
+                    primaryBtn.innerHTML = "<span>🚀 開啟工具</span>";
+                } else if (proj.githubUrl) {
+                    primaryBtn.href = proj.githubUrl;
+                    primaryBtn.innerHTML = "<span>💻 前往 GitHub</span>";
+                } else {
+                    primaryBtn.href = "https://huabamagic.com";
+                    primaryBtn.innerHTML = "<span>🚀 前往入口</span>";
+                }
+            }
+
+            refreshJrpgLikeBtn(proj.id);
+
+            // 經典 JRPG 打字機對白效果
+            if (jrpgTypeTimer) clearInterval(jrpgTypeTimer);
+            const fullLine = proj.isMascot
+                ? "哈囉！我是小Mu ⭐ 有想看的新工具、許願靈感或本週更新嗎？點右下按鈕就能跟我或華爸聯絡喔！"
+                : (proj.isPrincipal
+                    ? "我是華爸，一位物理老師！這座學院集結了 14+ 免費免安裝教學工具。有研習分享或魔術表演邀約，歡迎找 LINE @386strll！"
+                    : `${proj.roleName ? proj.roleName + "：" : ""}${proj.description}`);
+            if (textEl) {
+                textEl.textContent = "";
+                let idx = 0;
+                jrpgTypeTimer = setInterval(() => {
+                    idx += 2;
+                    textEl.textContent = fullLine.slice(0, idx);
+                    if (idx >= fullLine.length) {
+                        clearInterval(jrpgTypeTimer);
+                        jrpgTypeTimer = null;
+                    }
+                }, 18);
+            }
+
+            box.classList.remove("hidden");
+        }
+
+        function closeJrpgDialogue() {
+            if (jrpgTypeTimer) {
+                clearInterval(jrpgTypeTimer);
+                jrpgTypeTimer = null;
+            }
+            const box = document.getElementById("jrpgDialogueBox");
+            if (box) box.classList.add("hidden");
+            currentJrpgProject = null;
+        }
+
+        function openJrpgCurrentDetail() {
+            if (!currentJrpgProject) return;
+            const proj = currentJrpgProject;
+            closeJrpgDialogue();
+            openProjectModal(proj);
+        }
+
+        function refreshJrpgLikeBtn(projId) {
+            const countEl = document.getElementById("jrpgLikeCount");
+            const iconEl = document.getElementById("jrpgLikeIcon");
+            const count = (typeof campusLikes !== "undefined" && campusLikes && typeof campusLikes[projId] === "number")
+                ? campusLikes[projId]
+                : 0;
+            if (countEl) countEl.textContent = String(count);
+            if (iconEl) iconEl.textContent = (typeof likeController !== "undefined" && likeController && likeController.isLiked(projId)) ? "💖" : "❤️";
+        }
+
+        function likeJrpgCurrentProject() {
+            if (!currentJrpgProject) return;
+            const pid = currentJrpgProject.id;
+            selectedProject = currentJrpgProject;
+            if (typeof likeCurrentProject === "function") {
+                Promise.resolve(likeCurrentProject()).finally(() => refreshJrpgLikeBtn(pid));
+            }
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closeJrpgDialogue();
+            }
+        });
+
         window.onload = async function () {
             if (IS_MAINTAIN_MODE) {
                 const maintainBtn = document.getElementById("hudMaintainSpecBtn");
@@ -5779,6 +6787,11 @@
             init3DScene();
             resizeCanvas();
             rebuildNPCs();
+            if (typeof PixelSprites !== "undefined" && PixelSprites.loadExternalSpriteManifest) {
+                PixelSprites.loadExternalSpriteManifest("./sprites").then(m => {
+                    if (m && m.sprites && Object.keys(m.sprites).length > 0) rebuildNPCs();
+                });
+            }
             updateZoneCounts();
             renderQuickProjectList();
             if (typeof IntersectionObserver !== "undefined") {
@@ -5795,6 +6808,7 @@
             await initCommunityData();
         };
     </script>
+
 </body>
 
 </html>

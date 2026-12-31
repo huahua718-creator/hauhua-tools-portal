@@ -17,9 +17,9 @@
                 scenarios: [],
                 isPrincipal: true,
                 roleName: "華爸，一位物理老師 × 數位創客 × 魔術師",
-                description: "我是這座像素校園的校長華爸，本人是華爸，一位物理老師（非真實學校校長職稱），已開發 14+ 免費教學與行政工具！歡迎邀約「研習分享」（AI 工具融入教學／班務自動化／數位魔術）與「魔術表演」（舞台／近距離／校園活動）。",
+                description: "我是這座 HD-2D 像素學院的校長華爸（短黑側分髮、圓框黑眼鏡、白襯衫搭深藍針織背心、手持 F=ma 物理平板），本人是一位物理老師（非真實學校校長職稱），已開發 14+ 免費教學與行政工具！歡迎邀約「研習分享」（AI 工具融入教學／班務自動化／數位魔術）與「魔術表演」（舞台／近距離／校園活動）。",
                 highlights: [
-                    "🧭 校園導覽與互動彩蛋：點自己頭像可鏡頭跟隨選地點逛校園並發送 3D 表情氣泡；還能敲鐘（全校同步）、抽魔術帽、玩酒精燈/三稜鏡、切換日夜與校門口許願",
+                    "🧭 學院導覽與療癒互動：點擊任何小人開啟底部 JRPG 立繪對話框；還能敲鐘（全校同步）、點水晶噴泉、玩酒精燈/三稜鏡、切換☀️陽光晴日↔🌙紫金暮色與校門口許願",
                     "🎤 歡迎邀約「AI 數位教學／班務自動化研習分享」與「專業魔術表演」，請直接透過華爸的 LINE Bot (@386strll) 與我聯絡",
                     "🤖 華爸的 LINE Bot (@386strll) 為專屬客服機器人，專注回答各系統功能與操作問題；安裝設定與原始碼請點擊各專案小人查看 GitHub 網頁"
                 ],
@@ -28,6 +28,36 @@
                 githubUrl: "https://line.me/R/ti/p/@386strll",
                 updatedAt: "LINE ID: @386strll",
                 appearance: { ...(principalAppearance || {}) }
+            },
+            {
+                id: "xiaomu-steward",
+                title: "小Mu 數位魔法總管",
+                category: "teacher",
+                accessType: "line",
+                scenarios: [],
+                isMascot: true,
+                roleName: "華爸的數位魔法總管 × AI 導覽小精靈",
+                description: "哈囉！我是戴著星空巫師帽與金星斗篷、手持發光五角金星魔杖的小Mu！我與華爸並肩駐守中央水晶噴泉廣場，負責播報本週工具更新、收集大家的許願靈感，並帶你前往 LINE 官方帳號 (@386strll)！",
+                highlights: [
+                    "⭐ 駐守中央水晶噴泉廣場：點擊我灑出金色星芒，帶你快速逛遍 4 大主題館區與最新工具",
+                    "📢 收集校園許願與意見：有想許願的新教學工具或改善建議？歡迎到校門口軟木塞佈告欄留言",
+                    "💬 LINE 客服與更新通知：加入「華爸的數位魔法 (@386strll)」，即時查詢工具功能與接收新工具消息"
+                ],
+                tags: ["數位魔法總管", "本週更新導覽", "工具許願池", "LINE @386strll"],
+                demoUrl: "https://line.me/R/ti/p/@386strll",
+                githubUrl: "",
+                addedAt: "2026-12-30",
+                isNew: true,
+                updatedAt: "LINE ID: @386strll",
+                appearance: {
+                    outfitStyle: "wizard",
+                    outfitColor: "#1e3a8a",
+                    hairStyle: "short",
+                    hairColor: "#fef3c7",
+                    accessory: "none",
+                    handProp: "wand",
+                    defaultEmote: "⭐"
+                }
             },
             // ================= 🧪 科學實驗室 (animation) =================
             {
@@ -519,6 +549,14 @@
 
         // 校園最近更新日誌（結合新功能里程碑與新進駐專案）
         const CAMPUS_UPDATES = [
+            {
+                date: "2026-12-30",
+                tag: "HD-2D 視覺升級",
+                badgeClass: "bg-indigo-300 text-slate-900",
+                title: "HD-2D 3D 日式 RPG 校園改版＆小Mu 正式入駐中央廣場",
+                detail: "全面升級藍瓦斜屋頂紅磚校舍、中央發光水晶噴泉與 2.5D 像素大樹，支援☀️陽光晴日 ↔ 🌙紫金暮色一鍵切換；華爸與數位魔法總管小Mu 等 7 位主力角色率先導入 8 向轉面精靈與底部紫金雕花立繪對話框！",
+                projectId: "xiaomu-steward"
+            },
             {
                 date: "2026-12-28",
                 tag: "新夥伴進駐",

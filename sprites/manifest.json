@@ -1,0 +1,167 @@
+{
+  "version": 2,
+  "directions8": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "sprites": {
+    "hwaba-principal": {
+      "atlas": "hwaba-principal_8dir.png",
+      "portrait": "portraits/hwaba-principal.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1
+    },
+    "xiaomu-steward": {
+      "atlas": "xiaomu-steward_8dir.png",
+      "portrait": "portraits/xiaomu-steward.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1
+    },
+    "omr-scanner": {
+      "atlas": "omr-scanner_8dir.png",
+      "portrait": "portraits/omr-scanner.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1
+    },
+    "makerflow": {
+      "atlas": "makerflow_8dir.png",
+      "portrait": "portraits/makerflow.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1
+    },
+    "physics-portal": {
+      "atlas": "physics-portal_8dir.png",
+      "portrait": "portraits/physics-portal.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1
+    },
+    "live-stage-interact": {
+      "atlas": "live-stage-interact_8dir.png",
+      "portrait": "portraits/live-stage-interact.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1
+    },
+    "screenclassmanagement": {
+      "atlas": "screenclassmanagement_8dir.png",
+      "portrait": "portraits/screenclassmanagement.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1
+    },
+    "screen-remote": {
+      "atlas": "screen-remote_8dir.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1,
+      "portrait": "portraits/screen-remote.png"
+    },
+    "ampere-right-hand-3d": {
+      "atlas": "ampere-right-hand-3d_8dir.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1,
+      "portrait": "portraits/ampere-right-hand-3d.png"
+    },
+    "classroom-swiss-battle-platform": {
+      "atlas": "classroom-swiss-battle-platform_8dir.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1,
+      "portrait": "portraits/classroom-swiss-battle-platform.png"
+    },
+    "Scoring-system": {
+      "atlas": "Scoring-system_8dir.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1,
+      "portrait": "portraits/Scoring-system.png"
+    },
+    "ai-grading": {
+      "atlas": "ai-grading_8dir.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1,
+      "portrait": "portraits/ai-grading.png"
+    },
+    "ClassLineBot": {
+      "atlas": "ClassLineBot_8dir.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1,
+      "portrait": "portraits/ClassLineBot.png"
+    },
+    "liff-checkin": {
+      "atlas": "liff-checkin_8dir.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1,
+      "portrait": "portraits/liff-checkin.png"
+    },
+    "physics-tracker": {
+      "atlas": "physics-tracker_8dir.png",
+      "portrait": "portraits/physics-tracker.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1
+    },
+    "linebot-shcool-notifier": {
+      "atlas": "linebot-shcool-notifier_8dir.png",
+      "portrait": "portraits/linebot-shcool-notifier.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1
+    },
+    "SmartEquipmentLoanSystem": {
+      "atlas": "SmartEquipmentLoanSystem_8dir.png",
+      "portrait": "portraits/SmartEquipmentLoanSystem.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1
+    },
+    "gas-exam-invigilation-system": {
+      "atlas": "gas-exam-invigilation-system_8dir.png",
+      "portrait": "portraits/gas-exam-invigilation-system.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1
+    },
+    "GAS_Quick_Form": {
+      "atlas": "GAS_Quick_Form_8dir.png",
+      "portrait": "portraits/GAS_Quick_Form.png",
+      "mode": "8dir",
+      "cols": 8,
+      "rows": 1,
+      "framesPerDir": 1
+    }
+  }
+}
