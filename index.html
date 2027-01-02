@@ -3396,37 +3396,89 @@
             npc.thoughtTimer = frames || 110;
         }
 
+        // 精準地形表面高度（避免角色硬編碼 y=0.4 在各區域懸空或穿模）
+        function getCampusGroundY(x, z) {
+            // 中央圓形石板（噴泉外圈）
+            if (Math.hypot(x, z - 4.2) <= 10.6) return 0.50;
+            // 四大主題館區地板頂面 (y=0.22 + 0.45/2 = 0.445)
+            const zones = Object.values(CAMPUS_ZONES || {});
+            for (let i = 0; i < zones.length; i++) {
+                const b = zones[i].bounds;
+                if (x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ) return 0.45;
+            }
+            // 十字走廊地磚頂面 (y=0.18 + 0.36/2 = 0.36)
+            if ((Math.abs(x) <= 4.1 && z >= -32 && z <= 40) || (Math.abs(z - 8) <= 3.1 && Math.abs(x) <= 42)) return 0.36;
+            // 中央石磚廣場頂面 (y=0.15 + 0.30/2 = 0.30)
+            if (Math.abs(x) <= 46 && z >= -35 && z <= 39) return 0.30;
+            // 操場紅土跑道頂面
+            if (x >= 47 && x <= 65 && z >= -30 && z <= 34) return 0.25;
+            return 0.02;
+        }
+
+        // 共用接觸陰影貼圖與輕量腳步微塵
+        let sharedContactShadowTex = null;
+        let sharedDustGeo = null;
+        function getContactShadowTexture() {
+            if (!sharedContactShadowTex) {
+                const c = PixelTextures.generateTextureCanvas("contactShadow");
+                sharedContactShadowTex = new THREE.CanvasTexture(c);
+                sharedContactShadowTex.minFilter = THREE.LinearFilter;
+                sharedContactShadowTex.magFilter = THREE.LinearFilter;
+                sharedContactShadowTex.needsUpdate = true;
+            }
+            return sharedContactShadowTex;
+        }
+
+        function spawnFootstepDust(x, groundY, z) {
+            if (!scene || particles3D.length > 140) return;
+            if (!sharedDustGeo) sharedDustGeo = new THREE.BoxGeometry(0.24, 0.2, 0.24);
+            const mat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.65 });
+            for (let i = 0; i < 2; i++) {
+                const m = new THREE.Mesh(sharedDustGeo, mat);
+                m.position.set(x + (Math.random() - 0.5) * 0.9, groundY + 0.12, z + (Math.random() - 0.5) * 0.6);
+                scene.add(m);
+                particles3D.push({
+                    mesh: m,
+                    vx: (Math.random() - 0.5) * 0.035,
+                    vy: 0.015 + Math.random() * 0.02,
+                    vz: (Math.random() - 0.5) * 0.035,
+                    life: 16,
+                    maxLife: 16
+                });
+            }
+        }
+
         function create3DVoxelCharacter(proj) {
             const group = new THREE.Group();
             const zone = CAMPUS_ZONES[proj.category] || CAMPUS_ZONES.teacher;
             const prof = PixelSprites.resolveProfile(proj);
             const scaleFactor = proj.isPrincipal ? 1.15 : 1.0;
 
-            // 1. 柔和圓形接觸陰影（取代硬邊腿部陰影）
-            const shadowGeo = new THREE.CircleGeometry(1.75 * scaleFactor, 20);
+            // 1. 紮實橢圓漸層接觸陰影（永遠鎖在地板表面，不隨起跳抬升）
+            const shadowGeo = new THREE.PlaneGeometry(3.4 * scaleFactor, 2.35 * scaleFactor);
             const shadowMat = new THREE.MeshBasicMaterial({
-                color: 0x0f172a,
+                map: getContactShadowTexture(),
                 transparent: true,
-                opacity: 0.34,
+                opacity: 0.9,
                 depthWrite: false
             });
             const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
             shadowMesh.rotation.x = -Math.PI / 2;
-            shadowMesh.position.y = 0.08;
+            shadowMesh.position.y = 0.025;
             group.add(shadowMesh);
 
-            // 2. 分區色細光環（Hover 時高亮並放大）
-            const ringGeo = new THREE.RingGeometry(1.48 * scaleFactor, 1.88 * scaleFactor, 24);
+            // 2. 分區色細光環（柔和貼地，Hover 時高亮放大）
+            const ringGeo = new THREE.RingGeometry(1.32 * scaleFactor, 1.56 * scaleFactor, 24);
             const ringMat = new THREE.MeshBasicMaterial({
                 color: proj.isPrincipal ? 0xf59e0b : (zone.accentHex || 0x38bdf8),
                 transparent: true,
-                opacity: proj.isPrincipal ? 0.85 : 0.58,
+                opacity: (proj.isPrincipal || proj.isMascot) ? 0.62 : 0.36,
                 side: THREE.DoubleSide,
                 depthWrite: false
             });
             const footRing = new THREE.Mesh(ringGeo, ringMat);
             footRing.rotation.x = -Math.PI / 2;
-            footRing.position.y = 0.1;
+            footRing.position.y = 0.032;
             footRing.userData.projectId = proj.id;
             group.add(footRing);
 
@@ -3441,8 +3493,10 @@
 
             const spriteW = (proj.isMascot ? 6.6 : 6.4) * scaleFactor;
             const spriteH = (proj.isMascot ? 6.6 : 7.0) * scaleFactor;
+            // 鞋底透明留白補償（內建精靈約 2.5%，外部 8 向精靈 BASELINE_Y=122/128 為 6/128）
+            let footPadOffset = spriteH * 0.025;
             const spriteGeo = new THREE.PlaneGeometry(spriteW, spriteH);
-            const spriteColor = sceneLighting.mode === "twilight" ? 0xf3f5ff : 0xffffff;
+            const spriteColor = sceneLighting.mode === "twilight" ? 0xeef2ff : 0xffffff;
             const spriteMat = new THREE.MeshBasicMaterial({
                 map: spriteTex,
                 color: spriteColor,
@@ -3451,9 +3505,25 @@
                 side: THREE.DoubleSide
             });
             const spriteMesh = new THREE.Mesh(spriteGeo, spriteMat);
-            spriteMesh.position.y = spriteH / 2 + 0.05;
+            spriteMesh.position.y = spriteH / 2 - footPadOffset + 0.01;
             spriteMesh.userData.projectId = proj.id;
             group.add(spriteMesh);
+
+            const baseLabelY = proj.isPrincipal ? 8.1 : 7.05;
+            const baseCrownY = spriteH + 0.35;
+
+            const setBodyOffset = (hopY = 0, scaleX = 1, scaleY = 1, tiltZ = 0) => {
+                spriteMesh.scale.set(scaleX, scaleY, 1);
+                // 腳底錨定：無論呼吸縮放或擠壓，鞋底黑線永遠緊貼地面
+                spriteMesh.position.y = (spriteH * scaleY) / 2 - footPadOffset * scaleY + hopY + 0.01;
+                spriteMesh.rotation.z = tiltZ;
+                // 陰影鎖地，隨離地高度真實縮小淡化
+                const shScale = Math.max(0.55, 1 - hopY * 0.16);
+                shadowMesh.scale.set(shScale, shScale, 1);
+                shadowMat.opacity = Math.max(0.28, 0.9 - hopY * 0.22);
+                if (labelSprite) labelSprite.position.y = baseLabelY + hopY;
+                if (crownMesh && crownMesh.visible) crownMesh.position.y = baseCrownY + hopY;
+            };
 
             let currentDir = "";
             let currentFrame = -1;
@@ -3497,6 +3567,8 @@
                 spriteTex = newTex;
                 spriteMat.map = newTex;
                 spriteMat.needsUpdate = true;
+                footPadOffset = spriteMode.startsWith("8dir") ? spriteH * (6 / 128) : spriteH * 0.025;
+                setBodyOffset(0, 1, 1, 0);
                 currentDir = "";
                 currentFrame = -1;
                 setSpriteFrame(spriteMode.startsWith("8dir") ? "S" : "south", 0);
@@ -3521,6 +3593,7 @@
                 spriteMesh,
                 spriteMat,
                 get spriteTex() { return spriteTex; },
+                shadowMesh,
                 footRing,
                 labelSprite,
                 thoughtSprite,
@@ -3529,6 +3602,7 @@
                 spriteH,
                 get spriteMode() { return spriteMode; },
                 setSpriteFrame,
+                setBodyOffset,
                 leftLeg: dummyLimb,
                 rightLeg: dummyLimb,
                 leftArm: dummyLimb,
@@ -3555,7 +3629,7 @@
                     : zone.bounds.minZ + 10 + Math.random() * (zone.bounds.maxZ - zone.bounds.minZ - 14);
 
                 const meshObj = create3DVoxelCharacter(proj);
-                meshObj.group.position.set(startX, 0.4, startZ);
+                meshObj.group.position.set(startX, getCampusGroundY(startX, startZ), startZ);
                 npcGroup.add(meshObj.group);
 
                 return {
@@ -3774,29 +3848,29 @@
         function createVisitorVoxelCharacter(visitor, isSelf) {
             const group = new THREE.Group();
 
-            const shadowGeo = new THREE.CircleGeometry(1.55, 18);
+            const shadowGeo = new THREE.PlaneGeometry(2.85, 1.95);
             const shadowMat = new THREE.MeshBasicMaterial({
-                color: 0x0f172a,
+                map: getContactShadowTexture(),
                 transparent: true,
-                opacity: 0.32,
+                opacity: 0.88,
                 depthWrite: false
             });
             const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
             shadowMesh.rotation.x = -Math.PI / 2;
-            shadowMesh.position.y = 0.08;
+            shadowMesh.position.y = 0.025;
             group.add(shadowMesh);
 
-            const ringGeo = new THREE.RingGeometry(1.3, 1.65, 22);
+            const ringGeo = new THREE.RingGeometry(1.15, 1.38, 22);
             const ringMat = new THREE.MeshBasicMaterial({
                 color: isSelf ? 0x10b981 : 0x38bdf8,
                 transparent: true,
-                opacity: isSelf ? 0.8 : 0.55,
+                opacity: isSelf ? 0.68 : 0.36,
                 side: THREE.DoubleSide,
                 depthWrite: false
             });
             const footRing = new THREE.Mesh(ringGeo, ringMat);
             footRing.rotation.x = -Math.PI / 2;
-            footRing.position.y = 0.1;
+            footRing.position.y = 0.032;
             footRing.userData.visitorId = visitor.userId;
             group.add(footRing);
 
@@ -3808,8 +3882,9 @@
 
             const spriteW = 5.1;
             const spriteH = 5.75;
+            const footPadOffset = spriteH * 0.025;
             const spriteGeo = new THREE.PlaneGeometry(spriteW, spriteH);
-            const spriteColor = sceneLighting.mode === "sunset" ? 0xffe9cf : (sceneLighting.mode === "night" ? 0xf1f5ff : 0xffffff);
+            const spriteColor = sceneLighting.mode === "twilight" ? 0xeef2ff : 0xffffff;
             const spriteMat = new THREE.MeshBasicMaterial({
                 map: spriteTex,
                 color: spriteColor,
@@ -3818,9 +3893,19 @@
                 side: THREE.DoubleSide
             });
             const spriteMesh = new THREE.Mesh(spriteGeo, spriteMat);
-            spriteMesh.position.y = spriteH / 2 + 0.05;
+            spriteMesh.position.y = spriteH / 2 - footPadOffset + 0.01;
             spriteMesh.userData.visitorId = visitor.userId;
             group.add(spriteMesh);
+
+            const setBodyOffset = (hopY = 0, scaleX = 1, scaleY = 1, tiltZ = 0) => {
+                spriteMesh.scale.set(scaleX, scaleY, 1);
+                spriteMesh.position.y = (spriteH * scaleY) / 2 - footPadOffset * scaleY + hopY + 0.01;
+                spriteMesh.rotation.z = tiltZ;
+                const shScale = Math.max(0.55, 1 - hopY * 0.16);
+                shadowMesh.scale.set(shScale, shScale, 1);
+                shadowMat.opacity = Math.max(0.28, 0.88 - hopY * 0.22);
+                if (labelSprite) labelSprite.position.y = spriteH + 0.9 + hopY;
+            };
 
             let currentDir = "";
             let currentFrame = -1;
@@ -3847,13 +3932,14 @@
                 spriteMesh,
                 spriteMat,
                 spriteTex,
+                shadowMesh,
                 footRing,
                 labelSprite,
                 emoteSprite,
                 is25D: true,
                 spriteH,
-                get spriteMode() { return spriteMode; },
                 setSpriteFrame,
+                setBodyOffset,
                 leftLeg: dummyLimb,
                 rightLeg: dummyLimb,
                 leftArm: dummyLimb,
@@ -5078,16 +5164,21 @@
                     camOrbit.goalTargetZ = vNpc.z;
                 }
 
+                const vgY = getCampusGroundY(vNpc.x, vNpc.z);
+                group.position.set(vNpc.x, vgY, vNpc.z);
                 if (vNpc.happyTimer > 0) {
                     vNpc.happyTimer--;
                     if (setSpriteFrame) setSpriteFrame("south", Math.floor(elapsed * 8) % 2 + 1);
-                    group.position.y = 0.4 + Math.abs(Math.sin(vNpc.happyTimer * 0.28)) * 1.1;
+                    if (vNpc.meshObj.setBodyOffset) vNpc.meshObj.setBodyOffset(Math.abs(Math.sin(vNpc.happyTimer * 0.28)) * 1.1, 1, 1, 0);
                     return;
                 }
                 if (hoveredVisitor === vNpc && !isFollowingSelfVisitor) {
                     if (setSpriteFrame) setSpriteFrame("south", 0);
                     if (footRing) footRing.scale.set(1.22, 1.22, 1);
-                    group.position.y = 0.4 + Math.abs(Math.sin(elapsed * 6)) * 0.22;
+                    if (vNpc.meshObj.setBodyOffset) {
+                        const hb = Math.sin(elapsed * 6) * 0.03;
+                        vNpc.meshObj.setBodyOffset(0, 1 - hb * 0.5, 1 + hb, 0);
+                    }
                     return;
                 } else if (footRing) {
                     footRing.scale.set(1, 1, 1);
@@ -5101,14 +5192,26 @@
                     vNpc.x += (dx / dist) * moveSpd;
                     vNpc.z += (dz / dist) * moveSpd;
                     vNpc.animFrame += moveSpd * 1.5;
-                    group.position.set(vNpc.x, 0.4 + Math.abs(Math.sin(vNpc.animFrame)) * 0.14, vNpc.z);
+                    const stepPhase = vNpc.animFrame * 1.3;
+                    const wave = Math.abs(Math.sin(stepPhase));
+                    const hopY = Math.pow(wave, 2.2) * 0.1;
+                    const squash = (1 - wave) * 0.035;
+                    const nvgY = getCampusGroundY(vNpc.x, vNpc.z);
+                    group.position.set(vNpc.x, nvgY, vNpc.z);
+                    if (vNpc.meshObj.setBodyOffset) {
+                        vNpc.meshObj.setBodyOffset(hopY, 1 + squash * 0.65, 1 - squash + hopY * 0.05, Math.sin(stepPhase) * 0.045);
+                    }
                     if (setSpriteFrame) {
                         const dir = PixelSprites.computeSpriteDirection(Math.atan2(dx, dz), camToVisitorYaw);
                         const walkFrame = (Math.floor(vNpc.animFrame * 0.85) % 2) + 1;
                         setSpriteFrame(dir, walkFrame);
                     }
                 } else {
-                    group.position.set(vNpc.x, 0.4, vNpc.z);
+                    group.position.set(vNpc.x, vgY, vNpc.z);
+                    if (vNpc.meshObj.setBodyOffset) {
+                        const br = Math.sin(elapsed * 3.0 + vNpc.animFrame) * 0.018;
+                        vNpc.meshObj.setBodyOffset(0, 1 - br * 0.5, 1 + br, 0);
+                    }
                     if (setSpriteFrame) setSpriteFrame("south", 0);
 
                     if (vNpc.isSelf && vNpc.arrivedSpotPending) {
@@ -5170,9 +5273,11 @@
                     }
                 }
 
-                const { group, spriteMesh, setSpriteFrame, footRing, labelSprite, thoughtSprite, crownMesh, spriteH, spriteMode } = npc.meshObj;
+                const { group, spriteMesh, setSpriteFrame, setBodyOffset, footRing, labelSprite, thoughtSprite, crownMesh, spriteH, spriteMode } = npc.meshObj;
                 const camToNpcYaw = Math.atan2(camera.position.x - npc.x, camera.position.z - npc.z);
+                const gY = getCampusGroundY(npc.x, npc.z);
                 group.rotation.y = 0;
+                group.position.set(npc.x, gY, npc.z);
                 if (spriteMesh) spriteMesh.rotation.y = camToNpcYaw;
 
                 const is8Dir = spriteMode === "8dir" || spriteMode === "8dir-anim";
@@ -5181,6 +5286,9 @@
                     : PixelSprites.computeSpriteDirection(yaw, camToNpcYaw);
                 const applyDirFrame = (yaw, frameIdx) => {
                     if (setSpriteFrame) setSpriteFrame(resolveDir(yaw), frameIdx);
+                };
+                const applyOffset = (hopY, sx = 1, sy = 1, tiltZ = 0) => {
+                    if (setBodyOffset) setBodyOffset(hopY, sx, sy, tiltZ);
                 };
 
                 // 工作／互動氣泡倒數
@@ -5199,18 +5307,17 @@
                 // 若為 Top 3 人氣小人，旋轉頭頂金色皇冠
                 if (crownMesh && crownMesh.visible) {
                     crownMesh.rotation.y = elapsed * 2.2;
-                    crownMesh.position.y = (spriteH || 6.3) + 0.35 + Math.sin(elapsed * 4) * 0.12;
                 }
 
-                // 名牌 Hover 放大與腳底光環高亮
+                // 名牌 Hover 放大與腳底光環高亮（平時柔和不浮誇）
                 if (labelSprite && labelSprite.userData.baseScaleX) {
                     const mult = npc.isHovered ? 1.18 : 1.0;
                     labelSprite.scale.set(labelSprite.userData.baseScaleX * mult, labelSprite.userData.baseScaleY * mult, 1);
                 }
                 if (footRing) {
-                    const ringMult = npc.isHovered ? 1.24 : 1.0;
+                    const ringMult = npc.isHovered ? 1.2 : 1.0;
                     footRing.scale.set(ringMult, ringMult, 1);
-                    footRing.material.opacity = npc.isHovered ? 0.95 : ((npc.project.isPrincipal || npc.project.isMascot) ? 0.85 : 0.52);
+                    footRing.material.opacity = npc.isHovered ? 0.88 : ((npc.project.isPrincipal || npc.project.isMascot) ? 0.62 : 0.36);
                 }
 
                 // 經過走廊 QR 打卡機 (5.5, 24) 自動「嗶！」已簽到
@@ -5220,28 +5327,29 @@
                     spawn3DParticles(5.5, 3.8, 24, "bubble", 6);
                 }
 
-                // 復位微搖擺傾角
-                if (spriteMesh) spriteMesh.rotation.z = 0;
-
-                // 按下「❤️ 實用推推」、對話互動或機關互動後的開心跳躍動作
+                // 按下「❤️ 實用推推」、對話互動或機關互動後的開心跳躍動作（陰影鎖死地面！）
                 if (npc.happyTimer > 0) {
                     npc.happyTimer--;
                     applyDirFrame(npc.facingYaw, (Math.floor(elapsed * 8) % 2) + 3);
-                    group.position.y = 0.4 + Math.abs(Math.sin(npc.happyTimer * 0.25)) * 1.15;
+                    const jumpH = Math.abs(Math.sin(npc.happyTimer * 0.25)) * 1.15;
+                    const stretch = 1 + (jumpH > 0.25 ? 0.05 : -0.03);
+                    applyOffset(jumpH, 1 / stretch, stretch, 0);
                     return;
                 }
 
                 if (npc.isHovered) {
                     applyDirFrame(npc.facingYaw, (Math.floor(elapsed * 4) % 2) + 3);
-                    group.position.y = 0.4 + Math.abs(Math.sin(elapsed * 6)) * 0.22;
+                    const hb = Math.sin(elapsed * 6) * 0.03;
+                    applyOffset(0, 1 - hb * 0.5, 1 + hb, Math.sin(elapsed * 4) * 0.025);
                     return;
                 }
 
-                // 聊天停步互看（依實際 facingYaw 自動切換 8 向面對彼此）
+                // 聊天停步互看（雙腳穩穩踩地，僅腳底錨定微呼吸）
                 if (npc.behaviorState === "chatting") {
                     npc.chatTimer--;
                     applyDirFrame(npc.facingYaw, 0);
-                    group.position.y = 0.4 + Math.abs(Math.sin(elapsed * 4 + npc.animFrame)) * 0.08;
+                    const cb = Math.sin(elapsed * 3.8 + npc.animFrame) * 0.02;
+                    applyOffset(0, 1 - cb * 0.5, 1 + cb, Math.sin(elapsed * 3.0 + npc.animFrame) * 0.02);
                     if (npc.chatTimer <= 0) {
                         npc.behaviorState = "walking";
                         pickNewTargetForNPC(npc);
@@ -5249,34 +5357,36 @@
                     return;
                 }
 
-                // 專屬工作動作狀態（保留真實 facingYaw 8 向視角＋程式呼吸微動態＋粒子特效）
+                // 專屬工作動作狀態（雙腳穩踩地面，以腳底錨定呼吸與微傾角演出）
                 if (npc.behaviorState === "working" && !isRollCallActive) {
                     npc.workTimer--;
                     const prof = PixelSprites.resolveProfile(npc.project);
                     const bType = prof.behaviorType || "wander";
-                    const idleBreath = 1 + Math.sin(elapsed * 3.4 + npc.animFrame) * 0.025;
-                    if (spriteMesh) spriteMesh.scale.set(1, idleBreath, 1);
+                    const idleBreath = Math.sin(elapsed * 3.4 + npc.animFrame) * 0.024;
 
                     if (bType === "class_bot") {
                         const wakeCycle = npc.workTimer % 120;
                         if (wakeCycle < 26) {
                             applyDirFrame(npc.facingYaw, 4);
-                            group.position.set(npc.x, 0.4 + Math.sin((wakeCycle / 26) * Math.PI) * 2.2, npc.z);
+                            applyOffset(Math.sin((wakeCycle / 26) * Math.PI) * 1.65, 0.97, 1.04, 0);
                             if (wakeCycle === 25) setNpcThought(npc, "✅ 0.3秒秒回!", 65, "#dcfce7");
                         } else {
                             applyDirFrame(npc.facingYaw, 0);
-                            group.position.set(npc.x, 0.4 + Math.sin(elapsed * 2) * 0.05, npc.z);
+                            applyOffset(0, 1 - idleBreath * 0.4, 1 + idleBreath, 0);
                         }
                     } else if (bType === "stage_gamer") {
                         applyDirFrame(npc.facingYaw, (Math.floor(elapsed * 6) % 2) + 3);
-                        const sway = Math.sin(elapsed * 9 + npc.animFrame) * 0.55;
-                        group.position.set(npc.x + sway, 0.4 + Math.abs(Math.sin(elapsed * 9)) * 0.45, npc.z);
+                        const sway = Math.sin(elapsed * 9 + npc.animFrame) * 0.35;
+                        group.position.set(npc.x + sway, getCampusGroundY(npc.x + sway, npc.z), npc.z);
+                        applyOffset(0, 1 - idleBreath * 0.5, 1 + Math.abs(idleBreath) * 1.2, Math.sin(elapsed * 9) * 0.055);
                     } else if (bType === "lab_magnet" || bType === "office_timer") {
                         applyDirFrame(npc.facingYaw, (Math.floor(elapsed * 7) % 2) + 3);
-                        group.position.set(npc.x + Math.sin(elapsed * 28) * 0.14, 0.4 + Math.abs(Math.sin(elapsed * 6)) * 0.22, npc.z);
+                        const jx = Math.sin(elapsed * 28) * 0.1;
+                        group.position.set(npc.x + jx, gY, npc.z);
+                        applyOffset(0, 1 - idleBreath * 0.5, 1 + idleBreath, Math.sin(elapsed * 18) * 0.025);
                     } else {
                         applyDirFrame(npc.facingYaw, (Math.floor(elapsed * 4.2) % 2) + 3);
-                        group.position.set(npc.x, 0.4 + Math.abs(Math.sin(elapsed * 5 + npc.animFrame)) * 0.16, npc.z);
+                        applyOffset(0, 1 - idleBreath * 0.5, 1 + idleBreath, Math.sin(elapsed * 2.6 + npc.animFrame) * 0.022);
                     }
 
                     if (npc.workTimer % 48 === 1) {
@@ -5292,7 +5402,7 @@
                     }
 
                     if (npc.workTimer <= 0) {
-                        if (spriteMesh) spriteMesh.scale.set(1, 1, 1);
+                        applyOffset(0, 1, 1, 0);
                         npc.behaviorState = "walking";
                         npc.waitTimer = 10;
                         pickNewTargetForNPC(npc);
@@ -5311,21 +5421,28 @@
                     npc.x += (dx / dist) * moveSpeed;
                     npc.z += (dz / dist) * moveSpeed;
                     npc.facingYaw = Math.atan2(dx, dz);
+                    const prevStep = Math.floor((npc.animFrame * 1.35) / Math.PI);
                     npc.animFrame += moveSpeed * 1.45;
+                    const stepPhase = npc.animFrame * 1.35;
+                    const curStep = Math.floor(stepPhase / Math.PI);
+                    const ngY = getCampusGroundY(npc.x, npc.z);
+                    group.position.set(npc.x, ngY, npc.z);
 
-                    const jumpAmp = schoolBellMode === "recess" ? 0.36 : 0.22;
-                    group.position.set(npc.x, 0.4 + Math.abs(Math.sin(npc.animFrame * 1.2)) * jumpAmp, npc.z);
-                    if (spriteMesh) {
-                        spriteMesh.rotation.z = Math.sin(npc.animFrame * 1.2) * 0.055;
-                        spriteMesh.scale.set(1, 1, 1);
+                    const wave = Math.abs(Math.sin(stepPhase));
+                    const hopY = Math.pow(wave, 2.2) * (schoolBellMode === "recess" ? 0.22 : 0.11);
+                    const squash = (1 - wave) * 0.04;
+                    const sy = 1 - squash + hopY * 0.06;
+                    const sx = 1 + squash * 0.65;
+                    const tiltZ = Math.sin(stepPhase) * 0.05;
+                    applyOffset(hopY, sx, sy, tiltZ);
+                    if (curStep > prevStep) {
+                        spawnFootstepDust(npc.x, ngY, npc.z);
                     }
                     applyDirFrame(npc.facingYaw, (Math.floor(npc.animFrame * 0.85) % 2) + 1);
                 } else {
-                    group.position.set(npc.x, 0.4, npc.z);
-                    if (spriteMesh) {
-                        spriteMesh.rotation.z = 0;
-                        spriteMesh.scale.set(1, 1 + Math.sin(elapsed * 3.0 + npc.animFrame) * 0.02, 1);
-                    }
+                    group.position.set(npc.x, gY, npc.z);
+                    const br = Math.sin(elapsed * 3.0 + npc.animFrame) * 0.018;
+                    applyOffset(0, 1 - br * 0.5, 1 + br, 0);
                     if (npc.behaviorState === "coffeeRun") {
                         npc.behaviorState = "working";
                         npc.workTimer = 90;

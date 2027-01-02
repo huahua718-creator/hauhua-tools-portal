@@ -384,6 +384,10 @@ test("PixelTextures and HD-2D 8-direction JRPG assets (mini-games removed) are v
     assert.ok(html.includes("jrpgDialogueBox"));
     assert.ok(html.includes("buildHd2dCentralFountain"));
     assert.ok(html.includes("computeSpriteDirection8"));
+    assert.ok(html.includes("getCampusGroundY"));
+    assert.ok(html.includes("setBodyOffset"));
+    assert.ok(html.includes("spawnFootstepDust"));
+    assert.ok(PixelTextures.TEXTURE_KEYS.includes("contactShadow"));
     assert.ok(html.includes("coffeeMachine"));
     assert.ok(html.includes("classroomScreen"));
     assert.ok(html.includes("stageSpotlight"));

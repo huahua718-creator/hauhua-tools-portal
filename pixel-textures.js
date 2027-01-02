@@ -37,7 +37,8 @@
     "woodTrim",
     "waterFountain",
     "pixelTreeSprite",
-    "lampHalo"
+    "lampHalo",
+    "contactShadow"
   ];
 
   // 簡單確定性偽隨機（確保貼圖每次產生一致且像手繪像素磚）
@@ -154,6 +155,18 @@
     if (key === "smartScreen") {
       const { c } = makeCanvas(64, 36);
       drawSmartScreen(c, 0);
+      return c;
+    }
+
+    if (key === "contactShadow") {
+      const { c, ctx } = makeCanvas(64, 64);
+      const grad = ctx.createRadialGradient(32, 32, 3, 32, 32, 30);
+      grad.addColorStop(0.0, "rgba(8, 12, 26, 0.78)");
+      grad.addColorStop(0.45, "rgba(10, 15, 32, 0.44)");
+      grad.addColorStop(0.78, "rgba(10, 15, 32, 0.14)");
+      grad.addColorStop(1.0, "rgba(10, 15, 32, 0.0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
       return c;
     }
 
